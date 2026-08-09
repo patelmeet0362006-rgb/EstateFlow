@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat — EstateFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .chat-page { padding-top: var(--nav-height); height: 100vh; }
+    .chat-layout { display: grid; grid-template-columns: 300px 1fr; gap: 0; height: calc(100vh - var(--nav-height)); border-top: 1px solid var(--ef-border); background: var(--ef-white); }
+    .chat-sidebar { border-right: 1px solid var(--ef-border); background: var(--ef-surface); }
+    .chat-sidebar-header { padding: 20px; border-bottom: 1px solid var(--ef-border); }
+    .chat-sidebar-header h3 { font-size: 16px; font-weight: 600; }
+    .chat-contact { display: flex; align-items: center; gap: 12px; padding: 12px 20px; cursor: pointer; transition: all var(--transition-fast); border-left: 3px solid transparent; }
+    .chat-contact:hover, .chat-contact.active { background: var(--ef-white); border-left-color: var(--ef-gold); }
+    .chat-contact-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--ef-gold), #d4a574); display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+    .chat-contact-avatar.ai { background: linear-gradient(135deg, var(--ef-primary), #1e293b); }
+    .chat-contact-info { flex: 1; min-width: 0; }
+    .chat-contact-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-contact-msg { font-size: 12px; color: var(--ef-text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-contact-badge { width: 18px; height: 18px; border-radius: 50%; background: var(--ef-gold); color: white; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .chat-main { display: flex; flex-direction: column; }
+    .chat-header { padding: 16px 24px; border-bottom: 1px solid var(--ef-border); display: flex; align-items: center; gap: 12px; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-msg { max-width: 75%; padding: 12px 16px; border-radius: var(--radius-lg); font-size: 14px; line-height: 1.5; animation: msgIn 0.3s ease; }
+    .chat-msg.bot { background: var(--ef-surface); color: var(--ef-text-primary); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .chat-msg.user { background: var(--ef-gold); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-msg-time { font-size: 11px; opacity: 0.6; margin-top: 4px; }
+    .chat-input { padding: 16px 24px; border-top: 1px solid var(--ef-border); display: flex; gap: 12px; }
+    .chat-input input { flex: 1; border: 1px solid var(--ef-border); border-radius: var(--radius-pill); padding: 10px 18px; font-size: 14px; outline: none; }
+    .chat-input input:focus { border-color: var(--ef-gold); }
+    .chat-input button { width: 40px; height: 40px; border-radius: 50%; background: var(--ef-gold); color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 768px) { .chat-layout { grid-template-columns: 1fr; } .chat-sidebar { display: none; } }
+  </style>
+</head>
+<body>
+  <nav class="ef-nav">
+    <div class="container">
+      <a href="index.html" class="ef-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        EstateFlow
+      </a>
+      <div class="ef-nav-links">
+        <a href="properties.html">Buy</a><a href="properties.html?type=rent">Rent</a>
+        <a href="sell-property.html">Sell</a><a href="mortgage.html">Mortgage</a><a href="about.html">About</a>
+      </div>
+      <div class="ef-nav-actions">
+        <button class="ef-theme-toggle ef-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+        <div class="ef-nav-auth" style="display:flex;gap:12px;align-items:center;">
+          <a href="login.html" class="ef-btn ef-btn-ghost ef-btn-sm">Sign in</a>
+          <a href="register.html" class="ef-btn ef-btn-primary ef-btn-sm">Get started</a>
+        </div>
+        <div class="ef-nav-user" style="display:none;align-items:center;gap:12px;">
+          <a href="dashboard.html" class="ef-btn ef-btn-ghost ef-btn-sm"><span class="ef-user-name">User</span></a>
+          <button onclick="logout()" class="ef-btn ef-btn-ghost ef-btn-sm">Logout</button>
+        </div>
+        <button class="ef-mobile-menu-btn ef-btn-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      </div>
+    </div>
+  </nav>
+  <div class="ef-mobile-menu" style="display:none;">
+    <a href="properties.html">Buy</a><a href="properties.html?type=rent">Rent</a><a href="sell-property.html">Sell</a>
+    <a href="mortgage.html">Mortgage</a><a href="about.html">About</a>
+  </div>
+
+  <main class="chat-page">
+    <div class="chat-layout">
+      <div class="chat-sidebar">
+        <div class="chat-sidebar-header"><h3>Messages</h3></div>
+        <div class="chat-contact active" onclick="switchChat('ai')">
+          <div class="chat-contact-avatar ai">🤖</div>
+          <div class="chat-contact-info"><div class="chat-contact-name">EstateFlow AI</div><div class="chat-contact-msg">Ask me anything about real estate</div></div>
+        </div>
+        <div class="chat-contact" onclick="switchChat('agent1')">
+          <div class="chat-contact-avatar">PS</div>
+          <div class="chat-contact-info"><div class="chat-contact-name">Priya Sharma</div><div class="chat-contact-msg">Sure, let me check that for you</div></div>
+          <div class="chat-contact-badge">2</div>
+        </div>
+        <div class="chat-contact" onclick="switchChat('agent2')">
+          <div class="chat-contact-avatar">VR</div>
+          <div class="chat-contact-info"><div class="chat-contact-name">Vikram Rao</div><div class="chat-contact-msg">The property is still available</div></div>
+        </div>
+      </div>
+      <div class="chat-main">
+        <div class="chat-header">
+          <div class="chat-contact-avatar ai" id="chatAvatar">🤖</div>
+          <div><div class="chat-contact-name" id="chatName">EstateFlow AI</div><div class="chat-contact-msg" style="font-size:12px;">Online</div></div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-msg bot">
+            <strong>🇬🇧 English:</strong> Hello! I'm your AI real estate assistant. Ask me about buying, renting, pricing, locations, or documents.<br><br>
+            <strong>🇮🇳 Hinglish:</strong> Hello! Main aapka AI real estate assistant hoon. Buy, rent, prices, locations ya documents ke baare mein poochein.<br><br>
+            <strong>🇮🇳 Gujarati:</strong> હેલો! હું તમારો AI રીઅલ એસ્ટેટ આસિસ્ટન્ટ છું. પ્રોપર્ટી ખરીદવા, ભાડે આપવા, ભાવ કે દસ્તાવેજો વિશે પૂછો.
+          </div>
+        </div>
+        <div class="chat-input">
+          <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="if(event.key==='Enter')sendMsg()">
+          <button id="micBtn" onclick="toggleSpeech()" style="background:var(--ef-surface);color:var(--ef-text-primary);margin-right:4px;border:1px solid var(--ef-border);display:flex;align-items:center;justify-content:center;font-size:16px;">🎤</button>
+          <button onclick="sendMsg()">➤</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const aiResp = {
+      buy: {
+        en: "🔑 **Buying a Property:**\n• Documents required: Sale Deed, Khata Certificate, Encumbrance Certificate (EC), and PAN Card.\n• Check RERA registration of the builder before buying.\n• Home loans are generally available from 8.5% ROI.",
+        hinglish: "🔑 **Property Buy karne ke liye:**\n• Documents zaroori hain: Sale Deed, Khata certificate, Encumbrance Certificate (EC), aur PAN card.\n• Purchase se pehle builder ka RERA registration zaroor check karein.\n• Home loans starting interest 8.5% ROI par milte hain.",
+        gu: "🔑 **પ્રોપર્ટી ખરીદવા માટે (Buy):**\n• જરૂરી દસ્તાવેજો: સેલ ડીડ (Sale Deed), ખાતા પ્રમાણપત્ર, બોજા પ્રમાણપત્ર (EC) અને પાન કાર્ડ.\n• ખરીદતા પહેલા બિલ્ડરનું RERA રજીસ્ટ્રેશન અવશ્ય તપાસો.\n• હોમ લોન સામાન્ય રીતે 8.5% વ્યાજ દર પર ઉપલબ્ધ છે."
+      },
+      rent: {
+        en: "🏠 **Renting a Property:**\n• Requires a registered 11-month Rent Agreement.\n• Tenant police verification is mandatory in most municipal areas.\n• Security deposit is typically 2 to 3 months of rent.",
+        hinglish: "🏠 **Property Rent par lene ke liye:**\n• Registered 11-month ka Rent Agreement zaroori hota hai.\n• Municipal areas mein tenant police verification compulsory hai.\n• Security deposit normally 2 se 3 mahine ka rent hota hai.",
+        gu: "🏠 **પ્રોપર્ટી ભાડે લેવા માટે (Rent):**\n• ૧૧ મહિનાનું રજિસ્ટર્ડ રેન્ટ એગ્રીમેન્ટ (ભાડા કરાર) જરૂરી છે.\n• મોટાભાગના વિસ્તારોમાં ટેનન્ટ પોલીસ વેરિફિકેશન ફરજિયાત છે.\n• સિક્યોરિટી ડિપોઝિટ સામાન્ય રીતે ૨ થી ૩ મહિનાના ભાડા જેટલી હોય છે."
+      },
+      price: {
+        en: "💰 **Pricing & Rates:**\n• Average property price in Gandhinagar/Ahmedabad prime areas is ₹4,500 - ₹9,500 per sqft.\n• Rent for a standard 2 BHK ranges from ₹12,000 to ₹22,000/month depending on furnishing.",
+        hinglish: "💰 **Pricing aur Rates:**\n• Gandhinagar aur Ahmedabad prime areas mein avg price ₹4,500 se ₹9,500 per sqft hai.\n• Standard 2 BHK ka monthly rent ₹12,000 se ₹22,000 tak hota hai, furnishing par depend karta hai.",
+        gu: "💰 **કિંમત અને ભાવ (Price):**\n• ગાંધીનગર/અમદાવાદના પ્રાઇમ લોકેશનમાં સરેરાશ કિંમત ₹૪,૫૦૦ થી ₹૯,૫૦૦ પ્રતિ ચોરસ ફૂટ છે.\n• ૨ BHK ફ્લેટનું માસિક ભાડું ફર્નિચરના આધારે ₹૧૨,૦૦૦ થી ₹૨૨,૦૦૦ સુધી હોય છે."
+      },
+      location: {
+        en: "📍 **Prime Locations:**\n• Gandhinagar: Kudasan, Sargasan, and Randesan are high-demand areas with IT hub connectivity.\n• Ahmedabad: SG Highway, Gota, and Bopal have top metro and road access.",
+        hinglish: "📍 **Prime Locations aur Areas:**\n• Gandhinagar mein: Kudasan, Sargasan, aur Randesan IT hub se achhe connected hain.\n• Ahmedabad mein: SG Highway, Gota, aur Bopal metro connectivity ke sath best choice hain.",
+        gu: "📍 **મુખ્ય વિસ્તારો (Locations):**\n• ગાંધીનગર: કુડાસણ (Kudasan), સરગાસણ અને રાંદેસણ આઈટી હબ નજીક હોવાથી વધુ માંગમાં છે.\n• અમદાવાદ: એસ.જી. હાઇવે, ગોટા અને બોપલ મેટ્રો અને રોડ કનેક્ટિવિટી માટે શ્રેષ્ઠ છે."
+      },
+      document: {
+        en: "📋 **Required Documents:**\n• Sale Deed, Parent Deeds, Property Tax Receipts, Building Approval Plan, and Occupancy Certificate (OC).",
+        hinglish: "📋 **Dastavej (Documents) list:**\n• Sale Deed, Purane registry papers, Property Tax Receipts, Building Approval Plan, aur Occupancy Certificate (OC) zaroori hain.",
+        gu: "📋 **જરૂરી દસ્તાવેજો (Documents):**\n• સેલ ડીડ (વેચાણ દસ્તાવેજ), જૂના દસ્તાવેજો, પ્રોપર્ટી ટેક્સની પહોંચ, બિલ્ડિંગ અપ્રૂવલ પ્લાન અને ઓક્યુપેન્સી સર્ટિફિકેટ (OC)."
+      },
+      default: {
+        en: "For detailed information, direct bookings, site visits, or customized deals:",
+        hinglish: "Direct bookings, site visits, aur detail knowledge ke liye sample contact:",
+        gu: "વિગતવાર માહિતી, સીધા બુકિંગ, સાઇટ વિઝિટ અથવા કસ્ટમાઇઝ્ડ ડીલ્સ માટે:"
+      }
+    };
+
+    let chatProperties = [];
+    let questionsAnswered = 0;
+
+    // Helper to fetch with timeout
+    async function fetchWithTimeout(promise, ms = 8000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), ms))
+      ]);
+    }
+
+    async function loadChatProperties() {
+      const deletedIds = JSON.parse(localStorage.getItem('ef_deleted_ids') || '[]');
+      let firestoreProps = [];
+      try {
+        if (typeof db !== 'undefined') {
+          const snap = await fetchWithTimeout(db.collection('properties').where('status', '==', 'approved').get(), 8000);
+          firestoreProps = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        }
+      } catch (e) {
+        console.error('loadChatProperties Firestore error:', e);
+      }
+
+      const localProps = JSON.parse(localStorage.getItem('ef_custom_properties') || '[]')
+        .filter(p => p.status === 'approved' && !deletedIds.includes(p.id));
+
+      const combinedMap = new Map();
+      
+      // Default fallback demo properties if both are empty
+      const demoList = [
+        { id: 'demo1', title: 'Luxury 3 BHK Apartment', location: 'Kudasan, Gandhinagar', price: 7500000, type: 'buy', bedrooms: 3, bathrooms: 3, area: 1800, status: 'approved' },
+        { id: 'demo2', title: 'Modern Studio Flat', location: 'Gota, Ahmedabad', price: 15000, type: 'rent', bedrooms: 1, bathrooms: 1, area: 650, status: 'approved' },
+        { id: 'demo3', title: 'Premium Commercial Office', location: 'SG Highway, Ahmedabad', price: 12000000, type: 'buy', bedrooms: 0, bathrooms: 2, area: 2400, status: 'approved' }
+      ];
+
+      demoList.forEach(p => combinedMap.set(p.id, p));
+      localProps.forEach(p => combinedMap.set(p.id, p));
+      firestoreProps.forEach(p => combinedMap.set(p.id, p));
+
+      chatProperties = Array.from(combinedMap.values());
+      console.log('Loaded properties for Chat AI:', chatProperties.length);
+    }
+
+    // Load on load
+    window.addEventListener('DOMContentLoaded', loadChatProperties);
+
+    function formatPropertiesForChat(props) {
+      if (props.length === 0) {
+        return {
+          en: "No active matching properties found in our records at the moment.",
+          hinglish: "Is waqt database mein koi active matching property nahi mili.",
+          gu: "આ સમયે અમારા રેકોર્ડ્સમાં કોઈ સક્રિય મેળ ખાતી પ્રોપર્ટી મળી નથી."
+        };
+      }
+
+      let enList = "🔍 **Matching Live Listings Found:**\n";
+      let hiList = "🔍 **Matching Live Listings Mili Hain:**\n";
+      let guList = "🔍 **મળેલ પ્રોપર્ટી લીસ્ટીંગ નીચે મુજબ છે:**\n";
+
+      props.slice(0, 3).forEach((p, index) => {
+        const priceFormatted = p.price >= 10000000 
+          ? `₹${(p.price / 10000000).toFixed(2)} Cr` 
+          : p.price >= 100000 
+            ? `₹${(p.price / 100000).toFixed(2)} Lakhs` 
+            : `₹${p.price.toLocaleString()}`;
+            
+        const isRent = p.type?.toLowerCase() === 'rent' || p.price < 500000;
+        const typeEn = isRent ? "For Rent" : "For Sale";
+        const typeHi = isRent ? "Rent ke liye" : "Khareedne ke liye";
+        const typeGu = isRent ? "ભાડે આપવા માટે" : "વેચાણ માટે";
+
+        enList += `${index + 1}. **${p.title}** (${typeEn})\n   📍 Loc: ${p.location} | 💰 Price: ${priceFormatted} | 🛏️ ${p.bedrooms} BHK\n`;
+        hiList += `${index + 1}. **${p.title}** (${typeHi})\n   📍 Loc: ${p.location} | 💰 Price: ${priceFormatted} | 🛏️ ${p.bedrooms} BHK\n`;
+        guList += `${index + 1}. **${p.title}** (${typeGu})\n   📍 સ્થળ: ${p.location} | 💰 કિંમત: ${priceFormatted} | 🛏️ ${p.bedrooms} BHK\n`;
+      });
+
+      return { en: enList, hinglish: hiList, gu: guList };
+    }
+
+    function sendMsg() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      const box = document.getElementById('chatMessages');
+      const time = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      box.innerHTML += `<div class="chat-msg user">${msg}<div class="chat-msg-time">${time}</div></div>`;
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+
+      questionsAnswered++;
+
+      setTimeout(() => {
+        const l = msg.toLowerCase();
+        let r = null;
+        let showDynamicProps = false;
+        
+        // 1. Detect negotiable query
+        const isNegotiableQuery = l.includes('negotiable') || l.includes('nego') || l.includes('bhav') || l.includes('bargain') || l.includes('kam') || l.includes('discount') || l.includes('ouchu') || l.includes('vaataghato');
+
+        // 2. Strict keyword matching against loaded properties (by title or location)
+        let matchedProps = [];
+        if (chatProperties.length > 0) {
+          const queryWords = l.split(/[\s,]+/);
+          chatProperties.forEach(p => {
+            const titleLower = p.title.toLowerCase();
+            const locLower = p.location.toLowerCase();
+            
+            let wordMatch = false;
+            queryWords.forEach(word => {
+              if (word.length >= 3) {
+                if (titleLower.includes(word) || locLower.includes(word)) {
+                  wordMatch = true;
+                }
+              }
+            });
+            if (wordMatch) {
+              matchedProps.push(p);
+            }
+          });
+        }
+
+        // 3. Fallback/Standard matching if no strict matches but they ask generally
+        if (matchedProps.length === 0) {
+          if (l.includes('buy') || l.includes('purchase') || l.includes('khareed') || l.includes('khared') || l.includes('leve')) {
+            r = aiResp.buy;
+            showDynamicProps = true;
+          } else if (l.includes('rent') || l.includes('bhade') || l.includes('kiraya') || l.includes('bhadu')) {
+            r = aiResp.rent;
+            showDynamicProps = true;
+          } else if (l.includes('price') || l.includes('cost') || l.includes('bhav') || l.includes('kimat') || l.includes('budget') || l.includes('rate')) {
+            r = aiResp.price;
+            showDynamicProps = true;
+          } else if (l.includes('location') || l.includes('area') || l.includes('kudasan') || l.includes('gandhinagar') || l.includes('ahmedabad') || l.includes('jagya')) {
+            r = aiResp.location;
+            showDynamicProps = true;
+          } else if (l.includes('doc') || l.includes('paper') || l.includes('dastavej') || l.includes('file')) {
+            r = aiResp.document;
+          } else if (l.includes('property') || l.includes('flat') || l.includes('house') || l.includes('recommend') || l.includes('available') || l.includes('list') || l.includes('options') || l.includes('ghar')) {
+            showDynamicProps = true;
+          }
+        } else {
+          // If we matched a specific property, we show dynamic props
+          showDynamicProps = true;
+        }
+
+        let replyHtml = '';
+        
+        // If it's a negotiable query and we have a specific property matched
+        if (isNegotiableQuery && matchedProps.length > 0) {
+          const p = matchedProps[0]; // Focus on the first matched property
+          const priceFormatted = p.price >= 10000000 
+            ? `₹${(p.price / 10000000).toFixed(2)} Cr` 
+            : p.price >= 100000 
+              ? `₹${(p.price / 100000).toFixed(2)} Lakhs` 
+              : `₹${p.price.toLocaleString()}`;
+              
+          replyHtml = `
+            <strong>🇬🇧 English:</strong><br>Yes, the price/rent of **${p.title}** at **${p.location}** (listed at ${priceFormatted}) is slightly negotiable! You can talk to the agent directly to discuss the final deal.<br><br>
+            <strong>🇮🇳 Hinglish:</strong><br>Haan, **${p.title}** at **${p.location}** (price: ${priceFormatted}) ke rate mein thoda negotiation ho sakta hai! Best deal ke liye direct agent se contact karein.<br><br>
+            <strong>🇮🇳 Gujarati:</strong><br>હા, **${p.location}** ખાતે આવેલી પ્રોપર્ટી **${p.title}** (કિંમત: ${priceFormatted}) ના ભાવમાં થોડી વાટાઘાટો (negotiation) થઈ શકે તેમ છે! ફાઇનલ ડીલ માટે સીધા એજન્ટનો સંપર્ક કરો.
+          `;
+        } else if (r) {
+          replyHtml = `
+            <strong>🇬🇧 English:</strong><br>${r.en.replace(/\n/g, '<br>')}<br><br>
+            <strong>🇮🇳 Hinglish:</strong><br>${r.hinglish.replace(/\n/g, '<br>')}<br><br>
+            <strong>🇮🇳 Gujarati:</strong><br>${r.gu.replace(/\n/g, '<br>')}
+          `;
+        } else if (!showDynamicProps) {
+          replyHtml = `
+            <strong>🇬🇧 English:</strong> ${aiResp.default.en}<br>
+            <strong>🇮🇳 Hinglish:</strong> ${aiResp.default.hinglish}<br>
+            <strong>🇮🇳 Gujarati:</strong> ${aiResp.default.gu}
+          `;
+        }
+
+        // Handle dynamic property matching layout
+        if (showDynamicProps && !isNegotiableQuery) {
+          let filtered = chatProperties;
+          
+          if (matchedProps.length > 0) {
+            filtered = matchedProps;
+          } else {
+            // Apply broad type filters if general query
+            if (l.includes('rent') || l.includes('bhade') || l.includes('kiraya') || l.includes('bhadu')) {
+              filtered = filtered.filter(p => p.type?.toLowerCase() === 'rent' || p.price < 500000);
+            } else if (l.includes('buy') || l.includes('purchase') || l.includes('khareed') || l.includes('khared') || l.includes('leve')) {
+              filtered = filtered.filter(p => p.type?.toLowerCase() === 'buy' || p.price >= 500000);
+            }
+
+            // Location filtering
+            if (l.includes('kudasan')) {
+              filtered = filtered.filter(p => p.location?.toLowerCase().includes('kudasan'));
+            } else if (l.includes('gota')) {
+              filtered = filtered.filter(p => p.location?.toLowerCase().includes('gota'));
+            } else if (l.includes('gandhinagar')) {
+              filtered = filtered.filter(p => p.location?.toLowerCase().includes('gandhinagar'));
+            } else if (l.includes('ahmedabad')) {
+              filtered = filtered.filter(p => p.location?.toLowerCase().includes('ahmedabad'));
+            } else if (l.includes('sg highway')) {
+              filtered = filtered.filter(p => p.location?.toLowerCase().includes('sg'));
+            } else if (l.includes('bopal')) {
+              filtered = filtered.filter(p => p.location?.toLowerCase().includes('bopal'));
+            }
+          }
+
+          const dynamicText = formatPropertiesForChat(filtered);
+          if (replyHtml) {
+            replyHtml += '<br><hr style="border:none;border-top:1px solid var(--ef-border-light);margin:12px 0;"><br>';
+          }
+          replyHtml += `
+            <strong>🇬🇧 English:</strong><br>${dynamicText.en.replace(/\n/g, '<br>')}<br><br>
+            <strong>🇮🇳 Hinglish:</strong><br>${dynamicText.hinglish.replace(/\n/g, '<br>')}<br><br>
+            <strong>🇮🇳 Gujarati:</strong><br>${dynamicText.gu.replace(/\n/g, '<br>')}
+          `;
+        }
+
+        // Check if details are finished or direct contact is requested
+        const contactTrigger = l.includes('contact') || l.includes('agent') || l.includes('number') || l.includes('phone') || l.includes('call') || l.includes('mahir') || questionsAnswered >= 3;
+        
+        if (contactTrigger) {
+          replyHtml += `
+            <br><hr style="border:none;border-top:1.5px dashed var(--ef-border);margin:12px 0;">
+            <div style="font-weight:600;color:var(--ef-gold);background:var(--ef-gold-soft);padding:8px 12px;border-radius:8px;border-left:4px solid var(--ef-gold);">
+              📞 For direct consultation, contact agent:<br>
+              <strong>Mahir kumar (Mobile: 8469604488)</strong>
+            </div>
+          `;
+        } else {
+          replyHtml += `
+            <br><hr style="border:none;border-top:1px solid var(--ef-border-light);margin:12px 0;">
+            <span style="font-size:12px;color:var(--ef-text-tertiary);">
+              Ask me about other aspects (buy, rent, price, location, document) or type 'contact' to talk to the agent.
+            </span>
+          `;
+        }
+
+        box.innerHTML += `<div class="chat-msg bot">${replyHtml}<div class="chat-msg-time">${time}</div></div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 800);
+    }
+
+    function switchChat(c) {
+      document.querySelectorAll('.chat-contact').forEach(x => x.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      const av = document.getElementById('chatAvatar');
+      const nm = document.getElementById('chatName');
+      if (c==='ai') { av.textContent='🤖'; nm.textContent='EstateFlow AI'; }
+      else if (c==='agent1') { av.textContent='PS'; nm.textContent='Priya Sharma'; }
+      else { av.textContent='VR'; nm.textContent='Vikram Rao'; }
+      document.getElementById('chatMessages').innerHTML = `<div class="chat-msg bot">Hello! How can I help you today?</div>`;
+    }
+
+    // SPEECH TO TEXT INTEGRATION (Web Speech API)
+    let recognition = null;
+    let isListening = false;
+
+    function initSpeech() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        console.warn('Web Speech API is not supported in this browser.');
+        const mic = document.getElementById('micBtn');
+        if (mic) mic.style.display = 'none';
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'hi-IN'; // Highly optimized for Hinglish/Gujarati/English mixed voice recognition
+
+      recognition.onstart = () => {
+        isListening = true;
+        const mic = document.getElementById('micBtn');
+        if (mic) {
+          mic.textContent = '🛑';
+          mic.style.background = 'var(--ef-danger)';
+          mic.style.color = 'white';
+        }
+        const input = document.getElementById('chatInput');
+        if (input) input.placeholder = 'Listening... Speak now...';
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        const mic = document.getElementById('micBtn');
+        if (mic) {
+          mic.textContent = '🎤';
+          mic.style.background = 'var(--ef-surface)';
+          mic.style.color = 'var(--ef-text-primary)';
+        }
+        const input = document.getElementById('chatInput');
+        if (input) input.placeholder = 'Type your message...';
+      };
+
+      recognition.onerror = (e) => {
+        console.error('Speech recognition error:', e.error);
+        isListening = false;
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const input = document.getElementById('chatInput');
+        if (input) {
+          input.value = transcript;
+          input.focus();
+        }
+      };
+    }
+
+    function toggleSpeech() {
+      if (!recognition) initSpeech();
+      if (!recognition) return;
+
+      if (isListening) {
+        recognition.stop();
+      } else {
+        recognition.start();
+      }
+    }
+
+    // Auto initialize speech on load
+    window.addEventListener('DOMContentLoaded', () => {
+      initSpeech();
+    });
+  </script>
+</body>
+</html>

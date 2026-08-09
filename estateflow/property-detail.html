@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Detail — EstateFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .pd-page { padding-top: calc(var(--nav-height) + 32px); padding-bottom: 80px; }
+    .pd-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; }
+    .pd-gallery { border-radius: var(--radius-2xl); overflow: hidden; position: relative; }
+    .pd-gallery img { width: 100%; height: 420px; object-fit: cover; cursor: zoom-in; }
+    .pd-gallery-overlay { position: absolute; bottom: 16px; right: 16px; background: rgba(0,0,0,0.7); color: white; padding: 8px 16px; border-radius: var(--radius-lg); font-size: 13px; cursor: pointer; }
+    .pd-info { background: var(--ef-white); border: 1px solid var(--ef-border); border-radius: var(--radius-xl); padding: 32px; }
+    .pd-price { font-size: 32px; font-weight: 600; color: var(--ef-gold); margin-bottom: 8px; }
+    .pd-title { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+    .pd-location { color: var(--ef-text-secondary); margin-bottom: 24px; display: flex; align-items: center; gap: 6px; }
+    .pd-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .pd-meta-item { text-align: center; padding: 16px; background: var(--ef-surface); border-radius: var(--radius-lg); }
+    .pd-meta-item .num { font-size: 20px; font-weight: 600; }
+    .pd-meta-item .lbl { font-size: 12px; color: var(--ef-text-secondary); }
+    .pd-desc { color: var(--ef-text-secondary); line-height: 1.7; margin-bottom: 24px; }
+    .pd-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .pd-sidebar { display: flex; flex-direction: column; gap: 24px; }
+    .pd-card { background: var(--ef-white); border: 1px solid var(--ef-border); border-radius: var(--radius-xl); padding: 24px; }
+    .pd-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+    .agent-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .agent-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--ef-gold), #d4a574); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+    .neigh-scores { display: flex; flex-direction: column; gap: 12px; }
+    .neigh-item { display: flex; align-items: center; gap: 12px; }
+    .neigh-label { width: 80px; font-size: 13px; color: var(--ef-text-secondary); }
+    .neigh-bar { flex: 1; height: 8px; background: var(--ef-border); border-radius: 4px; overflow: hidden; }
+    .neigh-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+    .neigh-score { font-size: 13px; font-weight: 600; width: 28px; text-align: right; }
+    .chat-widget { position: fixed; bottom: 24px; right: 24px; z-index: 100; }
+    .chat-btn { width: 56px; height: 56px; border-radius: 50%; background: var(--ef-gold); color: white; box-shadow: var(--shadow-gold-lg); display: flex; align-items: center; justify-content: center; font-size: 24px; transition: transform var(--transition-fast); }
+    .chat-btn:hover { transform: scale(1.1); }
+    .chat-box { position: absolute; bottom: 70px; right: 0; width: 340px; height: 420px; background: var(--ef-white); border: 1px solid var(--ef-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); display: none; flex-direction: column; overflow: hidden; }
+    .chat-box.active { display: flex; }
+    .chat-head { padding: 16px 20px; border-bottom: 1px solid var(--ef-border); background: var(--ef-surface); }
+    .chat-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-msg { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+    .chat-msg.bot { background: var(--ef-surface); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .chat-msg.user { background: var(--ef-gold); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-foot { padding: 12px 16px; border-top: 1px solid var(--ef-border); display: flex; gap: 8px; }
+    .chat-foot input { flex: 1; border: 1px solid var(--ef-border); border-radius: var(--radius-pill); padding: 8px 16px; font-size: 13px; outline: none; }
+    .chat-foot button { width: 36px; height: 36px; border-radius: 50%; background: var(--ef-gold); color: white; display: flex; align-items: center; justify-content: center; }
+
+    /* ===== DUMMY PAYMENT MODAL ===== */
+    .pay-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .pay-overlay.active { display: flex; }
+    .pay-box { background: var(--ef-white); border-radius: var(--radius-2xl); width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: paySlide 0.3s ease; }
+    @keyframes paySlide { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .pay-header { background: linear-gradient(135deg, var(--ef-primary), #1E293B); color: white; padding: 28px 32px; text-align: center; }
+    .pay-header h3 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+    .pay-header p { font-size: 13px; opacity: 0.8; }
+    .pay-amount { font-size: 36px; font-weight: 600; margin-top: 8px; }
+    .pay-body { padding: 28px 32px; }
+    .pay-card-visual { background: linear-gradient(135deg, var(--ef-primary), #334155); border-radius: var(--radius-xl); padding: 24px; color: white; margin-bottom: 24px; position: relative; overflow: hidden; }
+    .pay-card-visual::before { content: ''; position: absolute; top: -40px; right: -40px; width: 120px; height: 120px; background: rgba(201,162,39,0.15); border-radius: 50%; }
+    .pay-card-visual::after { content: ''; position: absolute; bottom: -30px; left: -30px; width: 100px; height: 100px; background: rgba(201,162,39,0.1); border-radius: 50%; }
+    .pay-card-chip { width: 40px; height: 30px; background: linear-gradient(135deg, #fbbf24, #d97706); border-radius: 6px; margin-bottom: 20px; position: relative; z-index: 1; }
+    .pay-card-num { font-size: 20px; letter-spacing: 3px; font-family: monospace; margin-bottom: 16px; position: relative; z-index: 1; }
+    .pay-card-row { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.8; position: relative; z-index: 1; }
+    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .pay-full { grid-column: 1 / -1; }
+    .pay-input { width: 100%; padding: 12px 16px; border: 1.5px solid var(--ef-border); border-radius: var(--radius-lg); font-size: 14px; outline: none; transition: all var(--transition-fast); background: var(--ef-surface); }
+    .pay-input:focus { border-color: var(--ef-gold); box-shadow: 0 0 0 3px var(--ef-gold-soft); }
+    .pay-label { font-size: 12px; font-weight: 600; color: var(--ef-text-secondary); margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+    .pay-actions { display: flex; gap: 12px; margin-top: 24px; }
+    .pay-actions button { flex: 1; }
+    .pay-secure { text-align: center; font-size: 12px; color: var(--ef-text-tertiary); margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+    /* Success State */
+    .pay-success { display: none; text-align: center; padding: 40px 32px; }
+    .pay-success.active { display: block; }
+    .pay-success-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--ef-success-soft); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 40px; animation: popIn 0.5s ease; }
+    @keyframes popIn { 0% { transform: scale(0); } 70% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    .pay-success h3 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+    .pay-success p { color: var(--ef-text-secondary); margin-bottom: 24px; }
+    .pay-receipt { background: var(--ef-surface); border-radius: var(--radius-lg); padding: 20px; text-align: left; margin-bottom: 24px; }
+    .pay-receipt-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--ef-border); font-size: 14px; }
+    .pay-receipt-row:last-child { border-bottom: none; font-weight: 600; color: var(--ef-text-primary); }
+
+    @media (max-width: 1024px) { .pd-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .chat-box { width: calc(100vw - 48px); right: -12px; } .pay-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="ef-nav">
+    <div class="container">
+      <a href="index.html" class="ef-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        EstateFlow
+      </a>
+      <div class="ef-nav-links">
+        <a href="properties.html">Buy</a><a href="properties.html?type=rent">Rent</a>
+        <a href="sell-property.html">Sell</a><a href="mortgage.html">Mortgage</a><a href="about.html">About</a>
+      </div>
+      <div class="ef-nav-actions">
+        <button class="ef-theme-toggle ef-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+        <div class="ef-nav-auth" style="display:flex;gap:12px;align-items:center;">
+          <a href="login.html" class="ef-btn ef-btn-ghost ef-btn-sm">Sign in</a>
+          <a href="register.html" class="ef-btn ef-btn-primary ef-btn-sm">Get started</a>
+        </div>
+        <div class="ef-nav-user" style="display:none;align-items:center;gap:12px;">
+          <a href="dashboard.html" class="ef-btn ef-btn-ghost ef-btn-sm"><span class="ef-user-name">User</span></a>
+          <button onclick="logout()" class="ef-btn ef-btn-ghost ef-btn-sm">Logout</button>
+        </div>
+        <button class="ef-mobile-menu-btn ef-btn-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      </div>
+    </div>
+  </nav>
+  <div class="ef-mobile-menu" style="display:none;">
+    <a href="properties.html">Buy</a><a href="properties.html?type=rent">Rent</a><a href="sell-property.html">Sell</a>
+    <a href="mortgage.html">Mortgage</a><a href="about.html">About</a>
+  </div>
+
+  <main class="pd-page">
+    <div class="container">
+      <div class="pd-grid">
+        <div>
+          <div class="pd-gallery">
+            <img id="pdImage" src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&h=800&fit=crop" alt="Property" onclick="openLightbox(this.src)">
+            <div class="pd-gallery-overlay" onclick="openLightbox(document.getElementById('pdImage').src)">🔍 Click to enlarge</div>
+          </div>
+          <div class="pd-info" style="margin-top:24px;">
+            <div class="pd-price" id="pdPrice">₹ 1.25 Cr</div>
+            <div class="pd-title" id="pdTitle">Modern 3BHK Apartment</div>
+            <div class="pd-location" id="pdLocation">📍 Whitefield, Bangalore</div>
+            <div class="pd-meta">
+              <div class="pd-meta-item"><div class="num" id="pdBed">3</div><div class="lbl">Bedrooms</div></div>
+              <div class="pd-meta-item"><div class="num" id="pdBath">2</div><div class="lbl">Bathrooms</div></div>
+              <div class="pd-meta-item"><div class="num" id="pdArea">1,450</div><div class="lbl">Sqft</div></div>
+            </div>
+            <div class="pd-desc" id="pdDesc">
+              This stunning modern apartment offers premium living with state-of-the-art amenities. 
+              Featuring spacious rooms, natural lighting, and a balcony with city views. 
+              Located in the heart of Whitefield with easy access to IT parks, metro, and shopping centers.
+            </div>
+            <div class="pd-actions">
+              <a href="schedule-visit.html" class="ef-btn ef-btn-primary ef-btn-lg">📅 Schedule Visit</a>
+              <a href="mortgage.html?price=12500000" class="ef-btn ef-btn-ghost ef-btn-lg">💰 Check EMI</a>
+              <button onclick="openPayment()" class="ef-btn ef-btn-outline ef-btn-lg">💳 Book Now</button>
+              <button onclick="compareAddFromDetail()" class="ef-btn ef-btn-outline ef-btn-lg">⚖️ Compare</button>
+            </div>
+          </div>
+        </div>
+        <div class="pd-sidebar">
+          <div class="pd-card">
+            <h3>Agent</h3>
+            <div class="agent-row">
+              <div class="agent-avatar" id="pdAgentAvatar">PS</div>
+              <div>
+                <div style="font-weight:600;" id="pdAgentName">Priya Sharma</div>
+                <div style="font-size:13px;color:var(--ef-text-secondary);">Verified Agent</div>
+              </div>
+            </div>
+            <a href="chat.html" class="ef-btn ef-btn-primary" style="width:100%;">💬 Chat with Agent</a>
+          </div>
+          <div class="pd-card">
+            <h3>Neighborhood Score</h3>
+            <div class="neigh-scores">
+              <div class="neigh-item"><span class="neigh-label">Safety</span><div class="neigh-bar"><div class="neigh-fill" style="width:92%;background:var(--ef-success);"></div></div><span class="neigh-score">9.2</span></div>
+              <div class="neigh-item"><span class="neigh-label">Schools</span><div class="neigh-bar"><div class="neigh-fill" style="width:85%;background:var(--ef-info);"></div></div><span class="neigh-score">8.5</span></div>
+              <div class="neigh-item"><span class="neigh-label">Transit</span><div class="neigh-bar"><div class="neigh-fill" style="width:78%;background:var(--ef-warning);"></div></div><span class="neigh-score">7.8</span></div>
+              <div class="neigh-item"><span class="neigh-label">Hospitals</span><div class="neigh-bar"><div class="neigh-fill" style="width:88%;background:var(--ef-success);"></div></div><span class="neigh-score">8.8</span></div>
+            </div>
+          </div>
+          <div class="pd-card">
+            <h3>Amenities</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <span class="ef-badge" style="background:var(--ef-surface);">🏊 Pool</span>
+              <span class="ef-badge" style="background:var(--ef-surface);">🏋️ Gym</span>
+              <span class="ef-badge" style="background:var(--ef-surface);">🅿️ Parking</span>
+              <span class="ef-badge" style="background:var(--ef-surface);">🔒 Security</span>
+              <span class="ef-badge" style="background:var(--ef-surface);">⚡ Power Backup</span>
+              <span class="ef-badge" style="background:var(--ef-surface);">🌳 Garden</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== DUMMY PAYMENT MODAL ===== -->
+  <div class="pay-overlay" id="payOverlay" onclick="if(event.target===this)closePayment()">
+    <div class="pay-box">
+      <!-- Payment Form -->
+      <div id="payFormSection">
+        <div class="pay-header">
+          <h3>🔒 Secure Booking</h3>
+          <p>Pay token amount to reserve this property</p>
+          <div class="pay-amount">₹ 50,000</div>
+        </div>
+        <div class="pay-body">
+          <!-- Card Visual -->
+          <div class="pay-card-visual">
+            <div class="pay-card-chip"></div>
+            <div class="pay-card-num" id="cardDisplay">#### #### #### ####</div>
+            <div class="pay-card-row">
+              <span id="nameDisplay">YOUR NAME</span>
+              <span id="expDisplay">MM/YY</span>
+            </div>
+          </div>
+          <!-- Form -->
+          <div class="pay-grid">
+            <div class="pay-full">
+              <label class="pay-label">Card Number</label>
+              <input type="text" class="pay-input" id="payCardNum" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)">
+            </div>
+            <div>
+              <label class="pay-label">Expiry</label>
+              <input type="text" class="pay-input" id="payExpiry" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)">
+            </div>
+            <div>
+              <label class="pay-label">CVV</label>
+              <input type="password" class="pay-input" id="payCvv" placeholder="123" maxlength="3">
+            </div>
+            <div class="pay-full">
+              <label class="pay-label">Card Holder Name</label>
+              <input type="text" class="pay-input" id="payName" placeholder="John Doe" oninput="document.getElementById('nameDisplay').textContent = this.value.toUpperCase() || 'YOUR NAME'">
+            </div>
+          </div>
+          <div class="pay-actions">
+            <button class="ef-btn ef-btn-ghost" onclick="closePayment()">Cancel</button>
+            <button class="ef-btn ef-btn-primary ef-btn-lg" onclick="processPayment(event)">Pay ₹50,000</button>
+          </div>
+          <div class="pay-secure">
+            <span>🔒</span> <span>256-bit SSL Encryption • Demo Payment — No real money deducted</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success State -->
+      <div class="pay-success" id="paySuccess">
+        <div class="pay-success-icon">✅</div>
+        <h3>Booking Confirmed!</h3>
+        <p>Your token payment of ₹50,000 has been received. Our agent will contact you shortly.</p>
+        <div class="pay-receipt">
+          <div class="pay-receipt-row"><span>Property</span><span>Modern 3BHK Apartment</span></div>
+          <div class="pay-receipt-row"><span>Token Amount</span><span>₹ 50,000</span></div>
+          <div class="pay-receipt-row"><span>Booking ID</span><span>#EF-7829</span></div>
+          <div class="pay-receipt-row"><span>Status</span><span style="color:var(--ef-success);">✓ Confirmed</span></div>
+        </div>
+        <button class="ef-btn ef-btn-primary ef-btn-lg" style="width:100%;" onclick="closePayment()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-widget">
+    <div class="chat-box" id="chatBox">
+      <div class="chat-head"><strong>🤖 EstateFlow AI</strong><div style="font-size:12px;color:var(--ef-text-secondary);">Ask me anything</div></div>
+      <div class="chat-body" id="chatBody">
+        <div class="chat-msg bot">Hi! I can help you with:<br>• Price analysis<br>• Neighborhood info<br>• Documents needed<br>• Mortgage advice</div>
+      </div>
+      <div class="chat-foot">
+        <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()">➤</button>
+      </div>
+    </div>
+    <button class="chat-btn" onclick="document.getElementById('chatBox').classList.toggle('active')">💬</button>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/properties.js"></script>
+  <script>
+    let currentProperty = null;
+    // AI Chat
+    const aiReplies = {
+      'price': 'This property is priced at market rate. Similar properties in this area range from ₹1.1Cr to ₹1.4Cr.',
+      'location': 'Whitefield is a premium IT hub with excellent connectivity. Metro station is 1.2km away.',
+      'document': 'You will need: Sale deed, Khata certificate, Encumbrance certificate, NOC from society, and PAN card.',
+      'mortgage': 'For this ₹1.25Cr property, your EMI would be approx ₹1,08,478/month for 20 years at 8.5% interest.',
+      'default': "That's a great question! I recommend chatting with our verified agent for detailed assistance."
+    };
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      const body = document.getElementById('chatBody');
+      body.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+      input.value = '';
+      body.scrollTop = body.scrollHeight;
+      setTimeout(() => {
+        let r = aiReplies.default;
+        const l = msg.toLowerCase();
+        if (l.includes('price')||l.includes('cost')) r = aiReplies.price;
+        else if (l.includes('location')||l.includes('area')) r = aiReplies.location;
+        else if (l.includes('doc')||l.includes('paper')) r = aiReplies.document;
+        else if (l.includes('emi')||l.includes('loan')||l.includes('mortgage')) r = aiReplies.mortgage;
+        body.innerHTML += `<div class="chat-msg bot">${r}</div>`;
+        body.scrollTop = body.scrollHeight;
+      }, 700);
+    }
+    function compareAddFromDetail() {
+      const id = new URLSearchParams(window.location.search).get('id') || '1';
+      compareAdd(id);
+    }
+
+    // ===== DUMMY PAYMENT SYSTEM =====
+    function openPayment() {
+      const user = (typeof auth !== 'undefined') ? auth.currentUser : null;
+      if (!user) {
+        showToast('Please sign in to book this property', 'warning');
+        setTimeout(() => {
+          window.location.href = `login.html?redirect=${encodeURIComponent(window.location.href)}`;
+        }, 1200);
+        return;
+      }
+      document.getElementById('payOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closePayment() {
+      document.getElementById('payOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+      // Reset form
+      document.getElementById('payFormSection').style.display = 'block';
+      document.getElementById('paySuccess').classList.remove('active');
+      document.getElementById('payCardNum').value = '';
+      document.getElementById('payExpiry').value = '';
+      document.getElementById('payCvv').value = '';
+      document.getElementById('payName').value = '';
+      document.getElementById('cardDisplay').textContent = '#### #### #### ####';
+      document.getElementById('nameDisplay').textContent = 'YOUR NAME';
+      document.getElementById('expDisplay').textContent = 'MM/YY';
+    }
+    function formatCard(input) {
+      let v = input.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+      let matches = v.match(/\d{4,16}/g);
+      let match = matches && matches[0] || '';
+      let parts = [];
+      for (let i = 0; i < match.length; i += 4) {
+        parts.push(match.substring(i, i + 4));
+      }
+      if (parts.length) {
+        input.value = parts.join(' ');
+        document.getElementById('cardDisplay').textContent = parts.join(' ');
+      } else {
+        input.value = v;
+        document.getElementById('cardDisplay').textContent = v || '#### #### #### ####';
+      }
+    }
+    function formatExpiry(input) {
+      let v = input.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+      if (v.length >= 2) {
+        v = v.substring(0, 2) + '/' + v.substring(2, 4);
+      }
+      input.value = v;
+      document.getElementById('expDisplay').textContent = v || 'MM/YY';
+    }
+    async function processPayment(event) {
+      const card = document.getElementById('payCardNum').value.trim();
+      const expiry = document.getElementById('payExpiry').value.trim();
+      const cvv = document.getElementById('payCvv').value.trim();
+      const name = document.getElementById('payName').value.trim();
+
+      // Fake validation
+      if (card.replace(/\s/g, '').length < 16) { showToast('Please enter a valid card number', 'error'); return; }
+      if (!expiry.includes('/')) { showToast('Please enter valid expiry date', 'error'); return; }
+      if (cvv.length < 3) { showToast('Please enter valid CVV', 'error'); return; }
+      if (name.length < 3) { showToast('Please enter card holder name', 'error'); return; }
+
+      const user = (typeof auth !== 'undefined') ? auth.currentUser : null;
+      if (!user) {
+        showToast('Please sign in to complete payment', 'error');
+        return;
+      }
+
+      // Simulate processing
+      const btn = event.target;
+      const originalText = btn.textContent;
+      btn.textContent = 'Processing...';
+      btn.disabled = true;
+
+      const bookingId = 'EF-' + Math.floor(1000 + Math.random() * 9000);
+      const propTitle = currentProperty ? currentProperty.title : 'Modern 3BHK Apartment';
+      const propId = currentProperty ? currentProperty.id : 'unknown';
+
+      const paymentData = {
+        bookingId: bookingId,
+        propertyId: propId,
+        propertyTitle: propTitle,
+        userId: user.uid,
+        userName: name,
+        userEmail: user.email,
+        amount: 50000,
+        status: 'Confirmed'
+      };
+
+      try {
+        if (typeof db !== 'undefined') {
+          await db.collection('payments').add({
+            ...paymentData,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } else {
+          throw new Error('Firestore database is not connected.');
+        }
+      } catch (err) {
+        console.error('Firebase payment save failed:', err);
+        showToast('Booking failed: ' + err.message, 'error');
+        btn.textContent = originalText;
+        btn.disabled = false;
+        return; // Stop execution on failure
+      }
+
+      // Dynamic Receipt UI
+      const receiptContainer = document.querySelector('#paySuccess .pay-receipt');
+      if (receiptContainer) {
+        receiptContainer.innerHTML = `
+          <div class="pay-receipt-row"><span>Property</span><span>${propTitle}</span></div>
+          <div class="pay-receipt-row"><span>Token Amount</span><span>₹ 50,000</span></div>
+          <div class="pay-receipt-row"><span>Booking ID</span><span>#${bookingId}</span></div>
+          <div class="pay-receipt-row"><span>Status</span><span style="color:var(--ef-success);">✓ Confirmed</span></div>
+        `;
+      }
+
+      setTimeout(() => {
+        document.getElementById('payFormSection').style.display = 'none';
+        document.getElementById('paySuccess').classList.add('active');
+        btn.textContent = originalText;
+        btn.disabled = false;
+        showToast('Booking confirmed! Token payment received.', 'success');
+      }, 1500);
+    }
+
+    // Fetch property details on load
+    document.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = urlParams.get('id');
+      
+      let p = null;
+      if (id && typeof db !== 'undefined') {
+        try {
+          const doc = await db.collection('properties').doc(id).get();
+          if (doc.exists) {
+            p = { ...doc.data(), id: doc.id };
+          }
+        } catch (e) {
+          console.error('Error fetching property from Firebase:', e);
+        }
+      }
+      
+
+      
+      // Fallback to demo properties
+      if (!p) {
+        const demoProps = typeof getDemoProperties === 'function' ? getDemoProperties() : [];
+        p = demoProps.find(dp => dp.id === id) || demoProps[0];
+      }
+      
+      if (p) {
+        currentProperty = p;
+        document.getElementById('pdImage').src = p.image || '';
+        document.getElementById('pdPrice').textContent = formatCurrency(p.price) + (p.type === 'rent' ? '/mo' : '');
+        document.getElementById('pdTitle').textContent = p.title || 'Untitled Property';
+        document.getElementById('pdLocation').textContent = '📍 ' + (p.location || 'Unknown Location');
+        document.getElementById('pdBed').textContent = p.bedrooms || '0';
+        document.getElementById('pdBath').textContent = p.bathrooms || '0';
+        document.getElementById('pdArea').textContent = (p.area || '0') + '';
+        document.getElementById('pdDesc').textContent = p.description || 'No description available for this property.';
+        
+        document.getElementById('pdAgentName').textContent = p.agent || 'Unknown Agent';
+        document.getElementById('pdAgentAvatar').textContent = p.agent ? p.agent.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase() : 'AG';
+      }
+    });
+  </script>
+</body>
+</html>

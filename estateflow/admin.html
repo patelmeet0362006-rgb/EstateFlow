@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — EstateFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .admin-page { padding-top: calc(var(--nav-height) + 32px); padding-bottom: 80px; }
+    .admin-header { margin-bottom: 32px; }
+    .admin-header h1 { font-size: 28px; font-weight: 600; }
+    .admin-header p { color: var(--ef-text-secondary); }
+    .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
+    .admin-stat { background: var(--ef-white); border: 1px solid var(--ef-border); border-radius: var(--radius-xl); padding: 24px; display: flex; align-items: center; gap: 16px; }
+    .admin-stat-icon { width: 48px; height: 48px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 20px; }
+    .admin-stat-icon.blue { background: var(--ef-info-soft); }
+    .admin-stat-icon.green { background: var(--ef-success-soft); }
+    .admin-stat-icon.orange { background: var(--ef-warning-soft); }
+    .admin-stat-icon.red { background: var(--ef-danger-soft); }
+    .admin-stat-value { font-size: 24px; font-weight: 600; }
+    .admin-stat-label { font-size: 13px; color: var(--ef-text-secondary); }
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .admin-tab-btn { padding: 10px 20px; border-radius: var(--radius-lg); font-size: 14px; font-weight: 500; border: 1.5px solid var(--ef-border); background: var(--ef-white); cursor: pointer; transition: all var(--transition-fast); }
+    .admin-tab-btn:hover { border-color: var(--ef-gold); }
+    .admin-tab-btn.active { background: var(--ef-gold); color: white; border-color: var(--ef-gold); }
+    .admin-table-wrap { background: var(--ef-white); border: 1px solid var(--ef-border); border-radius: var(--radius-xl); overflow: hidden; }
+    .admin-table-header { padding: 20px 24px; border-bottom: 1px solid var(--ef-border); display: flex; justify-content: space-between; align-items: center; }
+    .admin-table-header h3 { font-size: 16px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 14px 24px; text-align: left; font-size: 14px; }
+    th { background: var(--ef-surface); font-weight: 600; color: var(--ef-text-primary); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    td { border-bottom: 1px solid var(--ef-border-light); color: var(--ef-text-secondary); }
+    tr:hover td { background: var(--ef-surface); }
+    .admin-actions { display: flex; gap: 8px; }
+    .admin-actions button { background: none; border: none; cursor: pointer; font-size: 16px; padding: 4px; transition: transform var(--transition-fast); }
+    .admin-actions button:hover { transform: scale(1.2); }
+    .admin-add-card { background: var(--ef-white); border: 1px solid var(--ef-border); border-radius: var(--radius-xl); padding: 32px; margin-bottom: 32px; display: none; }
+    .admin-add-card.active { display: block; }
+    .admin-add-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+    .admin-add-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .admin-add-full { grid-column: 1 / -1; }
+    @media (max-width: 1024px) { .admin-stats { grid-template-columns: repeat(2, 1fr); } .admin-add-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .admin-table-wrap { overflow-x: auto; } table { min-width: 800px; } }
+    /* Edit Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--ef-white); border-radius: var(--radius-2xl); padding: 32px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+    .modal-box h3 { font-size: 20px; font-weight: 600; margin-bottom: 20px; }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .modal-full { grid-column: 1 / -1; }
+    .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+    /* Lock overlay */
+    .lock-screen { position: fixed; inset: 0; background: var(--ef-primary); z-index: 99999; display: flex; align-items: center; justify-content: center; flex-direction: column; color: white; text-align: center; padding: 20px; }
+    .lock-screen h2 { font-size: 28px; margin-bottom: 12px; }
+    .lock-screen p { color: rgba(255,255,255,0.7); margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+  <!-- LOCK SCREEN — shown if password not entered -->
+  <div class="lock-screen" id="lockScreen">
+    <div style="font-size:64px;margin-bottom:20px;">🔐</div>
+    <h2>Access Restricted</h2>
+    <p>You must enter the admin security key to access this panel.</p>
+    <a href="admin-login.html" class="ef-btn ef-btn-primary ef-btn-lg">Go to Admin Login</a>
+    <a href="index.html" style="margin-top:16px;color:rgba(255,255,255,0.5);font-size:14px;">← Back to Home</a>
+  </div>
+
+  <nav class="ef-nav">
+    <div class="container">
+      <a href="index.html" class="ef-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        EstateFlow
+      </a>
+      <div class="ef-nav-links">
+        <a href="properties.html">Buy</a><a href="properties.html?type=rent">Rent</a>
+        <a href="sell-property.html">Sell</a><a href="mortgage.html">Mortgage</a>
+        <a href="about.html">About</a>
+      </div>
+      <div class="ef-nav-actions">
+        <button class="ef-theme-toggle ef-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+        <div class="ef-nav-user" style="display:flex;align-items:center;gap:12px;">
+          <span style="font-size:13px;color:var(--ef-gold);font-weight:600;">👑 Admin</span>
+          <button onclick="logout()" class="ef-btn ef-btn-ghost ef-btn-sm">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="admin-page" id="adminContent" style="display:none;">
+    <div class="container">
+      <div class="admin-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h1>Admin Dashboard</h1>
+          <p>Manage properties, review submissions, and monitor platform activity</p>
+        </div>
+        <div id="adminAuthInfo" style="background:var(--ef-surface);padding:8px 16px;border-radius:var(--radius-lg);font-size:13px;border:1px solid var(--ef-border);">
+          Firebase: Checking connection...
+        </div>
+      </div>
+
+      <div class="admin-stats">
+        <div class="admin-stat">
+          <div class="admin-stat-icon blue">🏠</div>
+          <div><div class="admin-stat-value" id="statTotal">0</div><div class="admin-stat-label">Total Properties</div></div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-icon orange">⏳</div>
+          <div><div class="admin-stat-value" id="statPending">0</div><div class="admin-stat-label">Pending Approval</div></div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-icon green">👥</div>
+          <div><div class="admin-stat-value" id="statUsers">0</div><div class="admin-stat-label">Total Users</div></div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-icon red">📩</div>
+          <div><div class="admin-stat-value" id="statSellReq">0</div><div class="admin-stat-label">Sell Requests</div></div>
+        </div>
+      </div>
+
+      <!-- Add Property Form -->
+      <div class="admin-add-card" id="addPropertyCard">
+        <h3>➕ Add New Property (Direct)</h3>
+        <form onsubmit="addAdminProperty(event)">
+          <div class="admin-add-grid">
+            <div class="ef-form-group"><label class="ef-label">Title</label><input type="text" class="ef-input" id="addTitle" required></div>
+            <div class="ef-form-group"><label class="ef-label">Location</label><input type="text" class="ef-input" id="addLocation" required></div>
+            <div class="ef-form-group"><label class="ef-label">Price (₹)</label><input type="number" class="ef-input" id="addPrice" required></div>
+            <div class="ef-form-group"><label class="ef-label">Type</label><select class="ef-select" id="addType"><option value="sale">For Sale</option><option value="rent">For Rent</option></select></div>
+            <div class="ef-form-group"><label class="ef-label">Bedrooms</label><input type="number" class="ef-input" id="addBedrooms" required></div>
+            <div class="ef-form-group"><label class="ef-label">Bathrooms</label><input type="number" class="ef-input" id="addBathrooms" required></div>
+            <div class="ef-form-group"><label class="ef-label">Area (sqft)</label><input type="number" class="ef-input" id="addArea" required></div>
+            <div class="ef-form-group"><label class="ef-label">Agent Name</label><input type="text" class="ef-input" id="addAgent" required></div>
+            <div class="ef-form-group admin-add-full">
+              <label class="ef-label">Property Image</label>
+              <div style="display:flex;gap:10px;margin-bottom:10px;">
+                <button type="button" id="adminImgTab-url" onclick="adminImgMode('url')" class="ef-btn ef-btn-primary ef-btn-sm" style="flex:1;">🔗 Image URL</button>
+                <button type="button" id="adminImgTab-file" onclick="adminImgMode('file')" class="ef-btn ef-btn-ghost ef-btn-sm" style="flex:1;">📁 Upload File</button>
+              </div>
+              <div id="adminImgUrl-wrap">
+                <input type="url" class="ef-input" id="addImage" placeholder="https://example.com/image.jpg" oninput="adminPreviewUrl(this.value)">
+              </div>
+              <div id="adminImgFile-wrap" style="display:none;">
+                <label style="display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed var(--ef-border);border-radius:var(--radius-lg);padding:24px;cursor:pointer;transition:all 0.2s;background:var(--ef-surface);" onmouseover="this.style.borderColor='var(--ef-gold)'" onmouseout="this.style.borderColor='var(--ef-border)'">
+                  <span style="font-size:32px;margin-bottom:8px;">🖼️</span>
+                  <span style="font-weight:600;margin-bottom:4px;">Click to choose image</span>
+                  <span style="font-size:12px;color:var(--ef-text-secondary);">JPG, PNG, WEBP up to 5MB</span>
+                  <input type="file" id="addImageFile" accept="image/*" style="display:none;" onchange="adminPreviewFile(this)">
+                </label>
+              </div>
+              <div id="adminImgPreview" style="margin-top:10px;"></div>
+              <input type="hidden" id="addImageFinal" value="">
+            </div>
+            <div class="ef-form-group admin-add-full"><label class="ef-label">Description</label><textarea class="ef-textarea" id="addDescription" rows="3"></textarea></div>
+          </div>
+          <div style="margin-top:20px;display:flex;gap:12px;">
+            <button type="submit" class="ef-btn ef-btn-primary">Add Property</button>
+            <button type="button" class="ef-btn ef-btn-ghost" onclick="document.getElementById('addPropertyCard').classList.remove('active')">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabs -->
+      <div class="admin-tabs">
+        <button class="admin-tab-btn active" data-tab="pending" onclick="loadAdminProperties('pending')">⏳ Admin Pending</button>
+        <button class="admin-tab-btn" data-tab="approved" onclick="loadAdminProperties('approved')">✅ Admin Approved</button>
+        <button class="admin-tab-btn" data-tab="all" onclick="loadAdminProperties('all')">📋 Admin All</button>
+        <span style="border-left: 1px solid var(--ef-border); margin: 0 8px; height: 30px; align-self: center;"></span>
+        <button class="admin-tab-btn" data-tab="sellRequests" onclick="showSellRequests()" id="sellReqTabBtn">📩 User Sell Requests <span id="sellReqBadge" style="background:#e74c3c;color:white;padding:2px 8px;border-radius:50px;font-size:11px;margin-left:6px;display:none;">0</span></button>
+        <button class="admin-tab-btn" data-tab="users" onclick="showUsersSection()" id="usersTabBtn">👥 Registered Users</button>
+        <button class="admin-tab-btn" data-tab="payments" onclick="showPaymentsSection()" id="paymentsTabBtn">💳 Token Payments</button>
+        <span style="border-left: 1px solid var(--ef-border); margin: 0 8px; height: 30px; align-self: center;"></span>
+        <button class="admin-tab-btn" onclick="document.getElementById('addPropertyCard').classList.add('active');window.scrollTo({top:document.getElementById('addPropertyCard').offsetTop-100,behavior:'smooth'});">➕ Add Property</button>
+      </div>
+ 
+       <!-- Main Properties Table -->
+       <div class="admin-table-wrap" id="mainTableWrap">
+         <div class="admin-table-header"><h3 id="adminTableTitle">Pending Approvals</h3></div>
+         <table>
+           <thead><tr><th>ID</th><th>Property</th><th>Location</th><th>Price</th><th>Type</th><th>Status</th><th>Agent</th><th>Actions</th></tr></thead>
+           <tbody id="adminTableBody"><tr><td colspan="8" style="text-align:center;padding:40px;">Loading...</td></tr></tbody>
+         </table>
+       </div>
+ 
+       <!-- Sell Property Requests Section -->
+       <div class="admin-table-wrap" id="sellRequestsWrap" style="display:none;">
+         <div class="admin-table-header"><h3>📩 User Sell Property Requests</h3></div>
+         <table>
+           <thead><tr><th>ID</th><th>Property</th><th>Owner</th><th>Mobile</th><th>Location</th><th>Price</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
+           <tbody id="sellReqTableBody"><tr><td colspan="9" style="text-align:center;padding:40px;">Loading...</td></tr></tbody>
+         </table>
+       </div>
+
+      <!-- Users Section -->
+      <div class="admin-table-wrap" id="usersWrap" style="display:none;">
+        <div class="admin-table-header"><h3>👥 Registered Users</h3></div>
+        <table>
+          <thead>
+            <tr>
+              <th>User ID</th>
+              <th>Full Name</th>
+              <th>Email Address</th>
+              <th>Role</th>
+              <th>Registration Date</th>
+              <th>Last Login</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody">
+            <tr><td colspan="6" style="text-align:center;padding:40px;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Payments Section -->
+      <div class="admin-table-wrap" id="paymentsWrap" style="display:none;">
+        <div class="admin-table-header"><h3>💳 Token Payments</h3></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>User Email</th>
+              <th>Cardholder Name</th>
+              <th>Property Title</th>
+              <th>Amount Paid</th>
+              <th>Payment Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="paymentsTableBody">
+            <tr><td colspan="7" style="text-align:center;padding:40px;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+      <h3>✏️ Edit Property</h3>
+      <input type="hidden" id="editId">
+      <div class="modal-grid">
+        <div class="ef-form-group"><label class="ef-label">Title</label><input type="text" class="ef-input" id="editTitle"></div>
+        <div class="ef-form-group"><label class="ef-label">Location</label><input type="text" class="ef-input" id="editLocation"></div>
+        <div class="ef-form-group"><label class="ef-label">Price</label><input type="number" class="ef-input" id="editPrice"></div>
+        <div class="ef-form-group"><label class="ef-label">Type</label><select class="ef-select" id="editType"><option value="sale">Sale</option><option value="rent">Rent</option></select></div>
+        <div class="ef-form-group"><label class="ef-label">Bedrooms</label><input type="number" class="ef-input" id="editBedrooms"></div>
+        <div class="ef-form-group"><label class="ef-label">Bathrooms</label><input type="number" class="ef-input" id="editBathrooms"></div>
+        <div class="ef-form-group"><label class="ef-label">Area (sqft)</label><input type="number" class="ef-input" id="editArea"></div>
+        <div class="ef-form-group"><label class="ef-label">Agent</label><input type="text" class="ef-input" id="editAgent"></div>
+        <div class="ef-form-group"><label class="ef-label">Status</label><select class="ef-select" id="editStatus"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
+        <div class="ef-form-group modal-full"><label class="ef-label">Image URL</label><input type="url" class="ef-input" id="editImage"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="ef-btn ef-btn-ghost" onclick="closeEditModal()">Cancel</button>
+        <button class="ef-btn ef-btn-primary" onclick="saveEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sell Request Detail Modal -->
+  <div class="modal-overlay" id="sellDetailModal" style="display:none;">
+    <div class="modal-box" style="max-width:600px;">
+      <h3>📩 Sell Property Request — Full Details</h3>
+      <div id="sellDetailContent" style="margin:20px 0;"></div>
+      <div class="modal-actions">
+        <button class="ef-btn ef-btn-ghost" onclick="document.getElementById('sellDetailModal').style.display='none'">Close</button>
+        <button class="ef-btn ef-btn-primary" id="sellDetailApproveBtn" onclick="">✅ Approve</button>
+        <button class="ef-btn ef-btn-ghost" id="sellDetailRejectBtn" onclick="" style="color:#e74c3c;">❌ Reject</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    // ===== IMAGE UPLOAD HELPERS (Admin) =====
+    function adminImgMode(mode) {
+      const urlWrap = document.getElementById('adminImgUrl-wrap');
+      const fileWrap = document.getElementById('adminImgFile-wrap');
+      const btnUrl = document.getElementById('adminImgTab-url');
+      const btnFile = document.getElementById('adminImgTab-file');
+      if (mode === 'url') {
+        urlWrap.style.display = '';
+        fileWrap.style.display = 'none';
+        btnUrl.className = 'ef-btn ef-btn-primary ef-btn-sm';
+        btnFile.className = 'ef-btn ef-btn-ghost ef-btn-sm';
+        document.getElementById('addImageFinal').value = document.getElementById('addImage').value;
+      } else {
+        urlWrap.style.display = 'none';
+        fileWrap.style.display = '';
+        btnUrl.className = 'ef-btn ef-btn-ghost ef-btn-sm';
+        btnFile.className = 'ef-btn ef-btn-primary ef-btn-sm';
+      }
+      document.getElementById('adminImgPreview').innerHTML = '';
+    }
+
+    function adminPreviewUrl(val) {
+      const preview = document.getElementById('adminImgPreview');
+      document.getElementById('addImageFinal').value = val;
+      preview.innerHTML = val ? `<img src="${val}" onerror="this.style.display='none'" style="width:100%;max-height:180px;object-fit:cover;border-radius:var(--radius-lg);border:1px solid var(--ef-border);">` : '';
+    }
+
+    function adminPreviewFile(input) {
+      const file = input.files[0];
+      if (!file) return;
+      document.getElementById('adminImgPreview').innerHTML = '<span>Compressing...</span>';
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          const MAX_WIDTH = 800;
+          const MAX_HEIGHT = 600;
+          if (width > height) {
+            if (width > MAX_WIDTH) {
+              height *= MAX_WIDTH / width;
+              width = MAX_WIDTH;
+            }
+          } else {
+            if (height > MAX_HEIGHT) {
+              width *= MAX_HEIGHT / height;
+              height = MAX_HEIGHT;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          document.getElementById('addImageFinal').value = dataUrl;
+          document.getElementById('adminImgPreview').innerHTML = `<img src="${dataUrl}" style="width:100%;max-height:180px;object-fit:cover;border-radius:var(--radius-lg);border:1px solid var(--ef-border);">`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // PASSWORD GATE CHECK — Must come from admin-login.html
+    (function() {
+      const unlocked = sessionStorage.getItem('ef_admin_unlocked');
+      const unlockedAt = parseInt(sessionStorage.getItem('ef_admin_unlocked_at') || '0');
+      const now = Date.now();
+      const thirtyMin = 30 * 60 * 1000;
+
+      if (!unlocked || (now - unlockedAt) > thirtyMin) {
+        // Session expired or not unlocked — redirect to admin login
+        sessionStorage.removeItem('ef_admin_unlocked');
+        window.location.href = 'admin-login.html';
+      } else {
+        // Password valid — show admin panel without requiring Firebase login
+        document.getElementById('lockScreen') && (document.getElementById('lockScreen').style.display = 'none');
+        document.getElementById('adminContent') && (document.getElementById('adminContent').style.display = 'block');
+        loadAdminData();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Access — EstateFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .adgate-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--ef-primary) 0%, #1E293B 100%); padding: 20px; }
+    .adgate-card { background: var(--ef-white); border-radius: var(--radius-2xl); padding: 48px; width: 100%; max-width: 420px; text-align: center; box-shadow: var(--shadow-lg); }
+    .adgate-icon { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--ef-gold), #d4a574); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 32px; }
+    .adgate-card h1 { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+    .adgate-card p { color: var(--ef-text-secondary); font-size: 14px; margin-bottom: 32px; }
+    .adgate-input { width: 100%; padding: 14px 18px; font-size: 16px; border: 2px solid var(--ef-border); border-radius: var(--radius-xl); text-align: center; letter-spacing: 4px; outline: none; transition: all var(--transition-fast); margin-bottom: 16px; }
+    .adgate-input:focus { border-color: var(--ef-gold); box-shadow: 0 0 0 4px var(--ef-gold-soft); }
+    .adgate-error { color: var(--ef-danger); font-size: 13px; margin-top: 12px; display: none; }
+    .adgate-hint { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--ef-border); }
+    .adgate-hint p { font-size: 12px; color: var(--ef-text-tertiary); margin: 0; }
+    @keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-10px);} 40%{transform:translateX(10px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);} }
+    .shake { animation: shake 0.5s ease; }
+  </style>
+</head>
+<body>
+  <div class="adgate-page">
+    <div class="adgate-card">
+      <div class="adgate-icon">🔐</div>
+      <h1>Admin Access</h1>
+      <p>This area is restricted. Please enter the admin security key to continue.</p>
+      <form id="adminGateForm">
+        <input type="password" class="adgate-input" id="adminPass" placeholder="••••••" autocomplete="off" required>
+        <button type="submit" class="ef-btn ef-btn-primary ef-btn-lg" style="width:100%;">Unlock Admin Panel</button>
+        <div class="adgate-error" id="adgateError">❌ Incorrect security key. Access denied.</div>
+      </form>
+      <div style="margin-top:20px;">
+        <a href="index.html" class="ef-btn ef-btn-ghost" style="width:100%;">← Back to Home</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ADMIN SECURITY KEY
+    const ADMIN_SECRET_KEY = "24BECE30252";
+
+    document.getElementById('adminGateForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('adminPass').value.trim();
+      const errorEl = document.getElementById('adgateError');
+      const card = document.querySelector('.adgate-card');
+
+      if (input === ADMIN_SECRET_KEY) {
+        sessionStorage.setItem('ef_admin_unlocked', 'true');
+        sessionStorage.setItem('ef_admin_unlocked_at', Date.now());
+        window.location.href = 'admin.html';
+      } else {
+        errorEl.style.display = 'block';
+        card.classList.add('shake');
+        setTimeout(() => card.classList.remove('shake'), 500);
+        document.getElementById('adminPass').value = '';
+        document.getElementById('adminPass').focus();
+      }
+    });
+  </script>
+</body>
+</html>

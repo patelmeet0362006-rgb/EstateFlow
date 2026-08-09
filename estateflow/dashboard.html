@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — EstateFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .dash-page { padding-top: calc(var(--nav-height) + 32px); padding-bottom: 80px; }
+    .dash-header { margin-bottom: 32px; }
+    .dash-header h1 { font-size: 28px; font-weight: 600; }
+    .dash-header p { color: var(--ef-text-secondary); }
+    .dash-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
+    .dash-stat { background: var(--ef-white); border: 1px solid var(--ef-border); border-radius: var(--radius-xl); padding: 24px; }
+    .dash-stat .num { font-size: 28px; font-weight: 600; color: var(--ef-gold); }
+    .dash-stat .lbl { font-size: 13px; color: var(--ef-text-secondary); margin-top: 4px; }
+    .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+    .dash-card { background: var(--ef-white); border: 1px solid var(--ef-border); border-radius: var(--radius-xl); padding: 24px; }
+    .dash-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+    .fav-item { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--ef-border-light); }
+    .fav-item:last-child { border-bottom: none; }
+    .fav-item img { width: 80px; height: 60px; object-fit: cover; border-radius: var(--radius-md); }
+    .fav-item-info { flex: 1; }
+    .fav-item-title { font-weight: 600; font-size: 14px; }
+    .fav-item-loc { font-size: 12px; color: var(--ef-text-secondary); }
+    .fav-item-price { font-size: 14px; font-weight: 600; color: var(--ef-gold); }
+    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .qa-btn { padding: 16px; border: 1.5px solid var(--ef-border); border-radius: var(--radius-lg); text-align: center; font-size: 13px; font-weight: 500; transition: all var(--transition-fast); background: var(--ef-white); }
+    .qa-btn:hover { border-color: var(--ef-gold); background: var(--ef-gold-soft); }
+    @media (max-width: 1024px) { .dash-stats { grid-template-columns: repeat(2, 1fr); } .dash-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="ef-nav">
+    <div class="container">
+      <a href="index.html" class="ef-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        EstateFlow
+      </a>
+      <div class="ef-nav-links">
+        <a href="properties.html">Buy</a><a href="properties.html?type=rent">Rent</a>
+        <a href="sell-property.html">Sell</a><a href="mortgage.html">Mortgage</a><a href="about.html">About</a>
+      </div>
+      <div class="ef-nav-actions">
+        <button class="ef-theme-toggle ef-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+        <div class="ef-nav-user" style="display:flex;align-items:center;gap:12px;">
+          <a href="dashboard.html" class="ef-btn ef-btn-ghost ef-btn-sm active">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="ef-user-name">User</span>
+          </a>
+          <button onclick="logout()" class="ef-btn ef-btn-ghost ef-btn-sm">Logout</button>
+        </div>
+        <button class="ef-mobile-menu-btn ef-btn-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="dash-page">
+    <div class="container">
+      <div class="dash-header">
+        <h1>My Dashboard</h1>
+        <p>Welcome back! Here's what's happening with your account.</p>
+      </div>
+      <div class="dash-stats">
+        <div class="dash-stat"><div class="num" id="dsFav">5</div><div class="lbl">Saved Properties</div></div>
+        <div class="dash-stat"><div class="num" id="dsVisits">2</div><div class="lbl">Scheduled Visits</div></div>
+        <div class="dash-stat"><div class="num" id="dsMsgs">3</div><div class="lbl">New Messages</div></div>
+        <div class="dash-stat"><div class="num" id="dsCompare">2</div><div class="lbl">In Compare</div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h3>❤️ Saved Properties</h3>
+          <div id="favList">
+            <div class="fav-item">
+              <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=200&h=150&fit=crop" alt="">
+              <div class="fav-item-info">
+                <div class="fav-item-title">Modern 3BHK Apartment</div>
+                <div class="fav-item-loc">Whitefield, Bangalore</div>
+                <div class="fav-item-price">₹ 1.25 Cr</div>
+              </div>
+              <a href="property-detail.html?id=1" class="ef-btn ef-btn-primary ef-btn-sm">View</a>
+            </div>
+            <div class="fav-item">
+              <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=200&h=150&fit=crop" alt="">
+              <div class="fav-item-info">
+                <div class="fav-item-title">Premium Penthouse</div>
+                <div class="fav-item-loc">MG Road, Bangalore</div>
+                <div class="fav-item-price">₹ 3.5 Cr</div>
+              </div>
+              <a href="property-detail.html?id=3" class="ef-btn ef-btn-primary ef-btn-sm">View</a>
+            </div>
+          </div>
+        </div>
+        <div class="dash-card" style="margin-top:24px;">
+          <h3>📤 My Listed Properties</h3>
+          <div id="mySubmittedList">
+            <div style="padding:16px 0;color:var(--ef-text-secondary);">Loading...</div>
+          </div>
+        </div>
+        <div>
+          <div class="dash-card" style="margin-bottom:24px;">
+            <h3>⚡ Quick Actions</h3>
+            <div class="quick-actions">
+              <a href="properties.html" class="qa-btn">🔍 Browse</a>
+              <a href="sell-property.html" class="qa-btn">🏠 Sell</a>
+              <a href="compare.html" class="qa-btn">⚖️ Compare</a>
+              <a href="chat.html" class="qa-btn">💬 Chat</a>
+            </div>
+          </div>
+          <div class="dash-card">
+            <h3>📅 Upcoming Visits</h3>
+            <div style="padding:12px 0;border-bottom:1px solid var(--ef-border-light);">
+              <div style="font-weight:600;font-size:14px;">Modern 3BHK</div>
+              <div style="font-size:13px;color:var(--ef-text-secondary);">Aug 12, 2026 • 10:00 AM</div>
+            </div>
+            <div style="padding:12px 0;">
+              <div style="font-weight:600;font-size:14px;">Luxury Villa</div>
+              <div style="font-size:13px;color:var(--ef-text-secondary);">Aug 15, 2026 • 2:00 PM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/properties.js"></script>
+  <script>
+    guardAuth();
+    
+    if (typeof firebase !== 'undefined' && auth) {
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) return;
+        
+        // 1. Load Saved Properties (Compare List)
+        const compareList = JSON.parse(sessionStorage.getItem('ef_compare') || '[]');
+        document.getElementById('dsFav').textContent = compareList.length;
+        document.getElementById('dsCompare').textContent = compareList.length;
+        
+        const favContainer = document.getElementById('favList');
+        if (favContainer) {
+          favContainer.innerHTML = '';
+          if (compareList.length === 0) {
+            favContainer.innerHTML = '<div style="padding:16px 0;color:var(--ef-text-secondary);">No saved properties yet.</div>';
+          } else {
+            const demoProps = typeof getDemoProperties === 'function' ? getDemoProperties() : [];
+            for (const id of compareList) {
+              let p = null;
+              if (typeof db !== 'undefined') {
+                try {
+                  const doc = await db.collection('properties').doc(id).get();
+                  if (doc.exists) p = { ...doc.data(), id: doc.id };
+                } catch (e) {
+                  console.error(e);
+                }
+              }
+              if (!p) {
+                const localProps = JSON.parse(localStorage.getItem('ef_custom_properties') || '[]');
+                p = localProps.find(lp => lp.id === id);
+              }
+              if (!p) {
+                p = demoProps.find(dp => dp.id === id);
+              }
+              if (p) {
+                favContainer.innerHTML += `
+                  <div class="fav-item">
+                    <img src="${p.image || ''}" alt="" onerror="this.src='https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=200&h=150&fit=crop'">
+                    <div class="fav-item-info">
+                      <div class="fav-item-title">${p.title || 'Untitled'}</div>
+                      <div class="fav-item-loc">📍 ${p.location || 'Unknown'}</div>
+                      <div class="fav-item-price">${formatCurrency(p.price)}${p.type === 'rent' ? '/mo' : ''}</div>
+                    </div>
+                    <a href="property-detail.html?id=${p.id}" class="ef-btn ef-btn-primary ef-btn-sm">View</a>
+                  </div>
+                `;
+              }
+            }
+          }
+        }
+        
+        // 2. Load User's Submitted Properties
+        const mySubContainer = document.getElementById('mySubmittedList');
+        if (mySubContainer) {
+          mySubContainer.innerHTML = '';
+          
+          let firestoreSubmissions = [];
+          if (typeof db !== 'undefined') {
+            try {
+              const snap = await fetchWithTimeout(db.collection('properties').where('submittedBy', '==', user.uid).get(), 8000);
+              firestoreSubmissions = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+            } catch(e) {
+              console.error(e);
+            }
+          }
+          
+          const localProps = JSON.parse(localStorage.getItem('ef_custom_properties') || '[]');
+          const myLocalProps = localProps.filter(p => p.submittedBy === user.uid);
+          
+          const combinedSubMap = new Map();
+          myLocalProps.forEach(p => combinedSubMap.set(p.id, p));
+          firestoreSubmissions.forEach(p => combinedSubMap.set(p.id, p));
+          
+          const mySubmissions = Array.from(combinedSubMap.values());
+          
+          if (mySubmissions.length === 0) {
+            mySubContainer.innerHTML = '<div style="padding:16px 0;color:var(--ef-text-secondary);">You haven\'t submitted any properties yet.</div>';
+          } else {
+            mySubmissions.forEach(p => {
+              const statusClass = p.status === 'approved' ? 'ef-tag-approved' : p.status === 'pending' ? 'ef-tag-pending' : 'ef-tag-rejected';
+              mySubContainer.innerHTML += `
+                <div class="fav-item">
+                  <img src="${p.image || ''}" alt="" onerror="this.src='https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=200&h=150&fit=crop'">
+                  <div class="fav-item-info">
+                    <div class="fav-item-title">${p.title || 'Untitled'}</div>
+                    <div class="fav-item-loc">📍 ${p.location || 'Unknown'}</div>
+                    <div class="fav-item-price">${formatCurrency(p.price)}${p.type === 'rent' ? '/mo' : ''}</div>
+                    <div style="margin-top:4px;"><span class="ef-card-tag ${statusClass}" style="padding:2px 8px;font-size:11px;">${p.status}</span></div>
+                  </div>
+                  <a href="property-detail.html?id=${p.id}" class="ef-btn ef-btn-primary ef-btn-sm" style="${p.status !== 'approved' ? 'pointer-events:none;opacity:0.5;' : ''}">View</a>
+                </div>
+              `;
+            });
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

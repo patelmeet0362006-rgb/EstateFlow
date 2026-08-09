@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mortgage Calculator — EstateFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .mg-page { padding-top: calc(var(--nav-height) + 40px); padding-bottom: 80px; }
+    .mg-header { text-align: center; margin-bottom: 40px; }
+    .mg-header h1 { font-size: 32px; font-weight: 600; margin-bottom: 8px; }
+    .mg-header p { color: var(--ef-text-secondary); }
+    .mg-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 1000px; margin: 0 auto; }
+    .mg-card { background: var(--ef-white); border: 1px solid var(--ef-border); border-radius: var(--radius-2xl); padding: 32px; }
+    .mg-card h2 { font-size: 20px; font-weight: 600; margin-bottom: 24px; }
+    .mg-group { margin-bottom: 24px; }
+    .mg-group label { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; font-weight: 500; }
+    .mg-group label span { color: var(--ef-gold); font-weight: 600; }
+    .mg-slider { width: 100%; -webkit-appearance: none; height: 6px; border-radius: var(--radius-pill); background: var(--ef-border); outline: none; }
+    .mg-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--ef-gold); cursor: pointer; box-shadow: var(--shadow-gold); }
+    .mg-result { text-align: center; padding: 32px; }
+    .mg-emi { font-size: 48px; font-weight: 600; color: var(--ef-gold); margin-bottom: 4px; }
+    .mg-emi-lbl { font-size: 14px; color: var(--ef-text-secondary); margin-bottom: 24px; }
+    .mg-chart { width: 200px; height: 200px; margin: 0 auto 24px; position: relative; }
+    .mg-chart svg { transform: rotate(-90deg); }
+    .mg-chart-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+    .mg-chart-center .val { font-size: 20px; font-weight: 600; }
+    .mg-chart-center .lbl { font-size: 11px; color: var(--ef-text-tertiary); }
+    .mg-break { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+    .mg-break-item { text-align: center; padding: 16px; border-radius: var(--radius-lg); background: var(--ef-surface); }
+    .mg-break-item .val { font-size: 18px; font-weight: 600; }
+    .mg-break-item .lbl { font-size: 12px; color: var(--ef-text-secondary); margin-top: 2px; }
+    .mg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    @media (max-width: 768px) { .mg-layout { grid-template-columns: 1fr; } .mg-break { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="ef-nav">
+    <div class="container">
+      <a href="index.html" class="ef-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        EstateFlow
+      </a>
+      <div class="ef-nav-links">
+        <a href="properties.html">Buy</a><a href="properties.html?type=rent">Rent</a>
+        <a href="sell-property.html">Sell</a><a href="mortgage.html" class="active">Mortgage</a><a href="about.html">About</a>
+      </div>
+      <div class="ef-nav-actions">
+        <button class="ef-theme-toggle ef-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+        <div class="ef-nav-auth" style="display:flex;gap:12px;align-items:center;">
+          <a href="login.html" class="ef-btn ef-btn-ghost ef-btn-sm">Sign in</a>
+          <a href="register.html" class="ef-btn ef-btn-primary ef-btn-sm">Get started</a>
+        </div>
+        <div class="ef-nav-user" style="display:none;align-items:center;gap:12px;">
+          <a href="dashboard.html" class="ef-btn ef-btn-ghost ef-btn-sm"><span class="ef-user-name">User</span></a>
+          <button onclick="logout()" class="ef-btn ef-btn-ghost ef-btn-sm">Logout</button>
+        </div>
+        <button class="ef-mobile-menu-btn ef-btn-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      </div>
+    </div>
+  </nav>
+  <div class="ef-mobile-menu" style="display:none;">
+    <a href="properties.html">Buy</a><a href="properties.html?type=rent">Rent</a><a href="sell-property.html">Sell</a>
+    <a href="mortgage.html">Mortgage</a><a href="about.html">About</a>
+  </div>
+
+  <main class="mg-page">
+    <div class="container">
+      <div class="mg-header">
+        <h1>Mortgage Calculator</h1>
+        <p>Calculate your EMI and plan your home loan smartly</p>
+      </div>
+      <div class="mg-layout">
+        <div class="mg-card">
+          <h2>Loan Details</h2>
+          <div class="mg-group">
+            <div class="mg-group-label">Loan Amount <span id="loanDisplay">₹ 50 Lakh</span></div>
+            <input type="range" class="mg-slider" id="loanAmount" min="500000" max="50000000" step="100000" value="5000000" oninput="calcEMI()">
+          </div>
+          <div class="mg-group">
+            <div class="mg-group-label">Interest Rate <span id="rateDisplay">8.5%</span></div>
+            <input type="range" class="mg-slider" id="interestRate" min="5" max="15" step="0.1" value="8.5" oninput="calcEMI()">
+          </div>
+          <div class="mg-group">
+            <div class="mg-group-label">Loan Tenure <span id="tenureDisplay">20 Years</span></div>
+            <input type="range" class="mg-slider" id="loanTenure" min="5" max="30" step="1" value="20" oninput="calcEMI()">
+          </div>
+          <div class="ef-form-group" style="margin-top:24px;">
+            <label class="ef-label">Down Payment</label>
+            <input type="number" class="ef-input" id="downPayment" placeholder="0" value="0" oninput="calcEMI()">
+          </div>
+        </div>
+        <div class="mg-card mg-result">
+          <div class="mg-chart">
+            <svg width="200" height="200" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="80" fill="none" stroke="var(--ef-border)" stroke-width="20"/>
+              <circle id="cPrincipal" cx="100" cy="100" r="80" fill="none" stroke="var(--ef-gold)" stroke-width="20" stroke-dasharray="502.65" stroke-dashoffset="0" stroke-linecap="round"/>
+              <circle id="cInterest" cx="100" cy="100" r="80" fill="none" stroke="var(--ef-primary)" stroke-width="20" stroke-dasharray="502.65" stroke-dashoffset="502.65" stroke-linecap="round"/>
+            </svg>
+            <div class="mg-chart-center">
+              <div class="val" id="emiValue">₹ 43,391</div>
+              <div class="lbl">per month</div>
+            </div>
+          </div>
+          <div class="mg-break">
+            <div class="mg-break-item">
+              <div class="val" id="principalValue">₹ 50L</div>
+              <div class="lbl"><span class="mg-dot" style="background:var(--ef-gold)"></span>Principal</div>
+            </div>
+            <div class="mg-break-item">
+              <div class="val" id="interestValue">₹ 54.1L</div>
+              <div class="lbl"><span class="mg-dot" style="background:var(--ef-primary)"></span>Interest</div>
+            </div>
+            <div class="mg-break-item">
+              <div class="val" id="totalValue">₹ 104.1L</div>
+              <div class="lbl"><span class="mg-dot" style="background:var(--ef-success)"></span>Total</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function calcEMI() {
+      const P = parseInt(document.getElementById('loanAmount').value) - (parseInt(document.getElementById('downPayment').value) || 0);
+      const r = parseFloat(document.getElementById('interestRate').value) / 12 / 100;
+      const n = parseInt(document.getElementById('loanTenure').value) * 12;
+      document.getElementById('loanDisplay').textContent = '₹ ' + (P/100000).toFixed(1) + ' Lakh';
+      document.getElementById('rateDisplay').textContent = (r*12*100).toFixed(1) + '%';
+      document.getElementById('tenureDisplay').textContent = document.getElementById('loanTenure').value + ' Years';
+      const emi = P * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1);
+      const total = emi * n;
+      const interest = total - P;
+      document.getElementById('emiValue').textContent = '₹ ' + Math.round(emi).toLocaleString();
+      document.getElementById('principalValue').textContent = '₹ ' + (P/100000).toFixed(1) + 'L';
+      document.getElementById('interestValue').textContent = '₹ ' + (interest/100000).toFixed(1) + 'L';
+      document.getElementById('totalValue').textContent = '₹ ' + (total/100000).toFixed(1) + 'L';
+      const tot = P + interest;
+      const pa = (P/tot) * 502.65;
+      const ia = (interest/tot) * 502.65;
+      document.getElementById('cPrincipal').setAttribute('stroke-dasharray', `${pa} 502.65`);
+      document.getElementById('cInterest').setAttribute('stroke-dasharray', `0 ${pa} ${ia} 502.65`);
+    }
+    const up = new URLSearchParams(window.location.search);
+    if (up.get('price')) document.getElementById('loanAmount').value = up.get('price');
+    calcEMI();
+  </script>
+</body>
+</html>

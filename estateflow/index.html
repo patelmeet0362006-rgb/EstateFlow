@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateFlow — Find Your Dream Home</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .hero { padding-top: calc(var(--nav-height) + 80px); padding-bottom: 80px; background: linear-gradient(135deg, var(--ef-primary) 0%, #1E293B 100%); color: white; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); opacity: 0.4; }
+    .hero .container { position: relative; z-index: 1; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(201,162,39,0.15); color: var(--ef-gold-light); padding: 8px 16px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 500; margin-bottom: 24px; border: 1px solid rgba(201,162,39,0.2); }
+    .hero h1 { font-size: 52px; font-weight: 600; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 20px; }
+    .hero p { font-size: 18px; color: rgba(255,255,255,0.7); line-height: 1.7; margin-bottom: 32px; max-width: 480px; }
+    .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-img { border-radius: var(--radius-2xl); overflow: hidden; box-shadow: 0 32px 64px rgba(0,0,0,0.3); position: relative; }
+    .hero-img img { width: 100%; height: 420px; object-fit: cover; }
+    .hero-float { position: absolute; background: white; border-radius: var(--radius-xl); padding: 16px 20px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; animation: float 6s ease-in-out infinite; }
+    .hero-float-1 { bottom: 40px; left: -30px; }
+    .hero-float-2 { top: 40px; right: -20px; animation-delay: -3s; }
+    .hero-float-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--ef-gold-soft); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .hero-float-text { font-size: 13px; color: var(--ef-text-secondary); }
+    .hero-float-text strong { display: block; font-size: 16px; color: var(--ef-text-primary); }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+    .search-bar { background: var(--ef-white); border-radius: var(--radius-2xl); padding: 24px; box-shadow: var(--shadow-lg); margin-top: -40px; position: relative; z-index: 2; border: 1px solid var(--ef-border); display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 16px; align-items: end; }
+    .search-group label { font-size: 12px; font-weight: 600; color: var(--ef-text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block; }
+    .search-group input, .search-group select { width: 100%; padding: 12px 16px; border: 1.5px solid var(--ef-border); border-radius: var(--radius-lg); font-size: 14px; background: var(--ef-surface); outline: none; transition: all var(--transition-fast); }
+    .search-group input:focus, .search-group select:focus { border-color: var(--ef-gold); box-shadow: 0 0 0 3px var(--ef-gold-soft); }
+
+    .stats { padding: 80px 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    .stat-card { background: var(--ef-white); border: 1px solid var(--ef-border); border-radius: var(--radius-xl); padding: 32px 24px; text-align: center; transition: all var(--transition-base); }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .stat-num { font-size: 36px; font-weight: 600; color: var(--ef-gold); margin-bottom: 4px; }
+    .stat-label { font-size: 14px; color: var(--ef-text-secondary); }
+
+    .featured { padding: 80px 0; }
+    .featured-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+    .features { padding: 80px 0; background: var(--ef-white); }
+    .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    .feature-item { text-align: center; padding: 32px 24px; border-radius: var(--radius-xl); transition: all var(--transition-base); }
+    .feature-item:hover { background: var(--ef-surface); }
+    .feature-icon { width: 56px; height: 56px; border-radius: 16px; background: var(--ef-gold-soft); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 24px; }
+    .feature-item h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .feature-item p { font-size: 14px; color: var(--ef-text-secondary); line-height: 1.6; }
+
+    .cta { padding: 100px 0; background: linear-gradient(135deg, var(--ef-primary) 0%, #1E293B 100%); color: white; text-align: center; }
+    .cta h2 { font-size: 36px; font-weight: 600; margin-bottom: 16px; }
+    .cta p { color: rgba(255,255,255,0.7); font-size: 18px; margin-bottom: 32px; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+    /* Admin access button — hidden in plain sight, NOT in navbar */
+    .admin-access { position: fixed; bottom: 20px; left: 20px; z-index: 100; }
+    .admin-access-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(15,23,42,0.3); color: rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; transition: all var(--transition-fast); border: 1px solid rgba(255,255,255,0.1); }
+    .admin-access-btn:hover { background: var(--ef-gold); color: white; border-color: var(--ef-gold); }
+    .admin-tooltip { position: absolute; bottom: 50px; left: 0; background: var(--ef-primary); color: white; padding: 6px 12px; border-radius: var(--radius-md); font-size: 11px; white-space: nowrap; opacity: 0; transition: opacity var(--transition-fast); pointer-events: none; }
+    .admin-access:hover .admin-tooltip { opacity: 1; }
+
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; }
+      .hero p { margin: 0 auto 32px; }
+      .hero-img { max-width: 600px; margin: 0 auto; }
+      .search-bar { grid-template-columns: 1fr; margin-top: 24px; }
+      .stats-grid, .featured-grid, .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 36px; }
+      .stats-grid, .featured-grid, .features-grid { grid-template-columns: 1fr; }
+      .hero-float { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="ef-nav">
+    <div class="container">
+      <a href="index.html" class="ef-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        EstateFlow
+      </a>
+      <div class="ef-nav-links">
+        <a href="properties.html">Buy</a>
+        <a href="properties.html?type=rent">Rent</a>
+        <a href="sell-property.html">Sell</a>
+        <a href="mortgage.html">Mortgage</a>
+        <a href="about.html">About</a>
+      </div>
+      <div class="ef-nav-actions">
+        <button class="ef-theme-toggle ef-btn-icon" title="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <div class="ef-nav-auth" style="display:flex;gap:12px;align-items:center;">
+          <a href="login.html" class="ef-btn ef-btn-ghost ef-btn-sm">Sign in</a>
+          <a href="register.html" class="ef-btn ef-btn-primary ef-btn-sm">Get started</a>
+        </div>
+        <div class="ef-nav-user" style="display:none;align-items:center;gap:12px;">
+          <a href="dashboard.html" class="ef-btn ef-btn-ghost ef-btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="ef-user-name">User</span>
+          </a>
+          <button onclick="logout()" class="ef-btn ef-btn-ghost ef-btn-sm">Logout</button>
+        </div>
+        <button class="ef-mobile-menu-btn ef-btn-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <div class="ef-mobile-menu" style="display:none;">
+    <a href="properties.html">Buy</a><a href="properties.html?type=rent">Rent</a><a href="sell-property.html">Sell</a>
+    <a href="mortgage.html">Mortgage</a><a href="about.html">About</a>
+  </div>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badge">🏆 India's #1 Real Estate Platform</div>
+          <h1>Find Your Perfect Home with EstateFlow</h1>
+          <p>AI-powered property matching, virtual tours, and seamless buying experience. Trusted by 10,000+ families across India.</p>
+          <div class="hero-btns">
+            <a href="properties.html" class="ef-btn ef-btn-primary ef-btn-lg">Explore Properties</a>
+            <a href="sell-property.html" class="ef-btn ef-btn-outline ef-btn-lg">List Your Property</a>
+          </div>
+        </div>
+        <div class="hero-img">
+          <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&h=600&fit=crop" alt="Luxury Home">
+          <div class="hero-float hero-float-1">
+            <div class="hero-float-icon">🏠</div>
+            <div class="hero-float-text"><strong>10,420+</strong>Properties Listed</div>
+          </div>
+          <div class="hero-float hero-float-2">
+            <div class="hero-float-icon">⭐</div>
+            <div class="hero-float-text"><strong>4.9/5</strong>User Rating</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <form class="search-bar" onsubmit="event.preventDefault();const loc=document.getElementById('sLoc').value;const type=document.getElementById('sType').value;window.location.href='properties.html?location='+encodeURIComponent(loc)+'&type='+type;">
+      <div class="search-group">
+        <label>Location</label>
+        <input type="text" id="sLoc" placeholder="Enter city or area">
+      </div>
+      <div class="search-group">
+        <label>Property Type</label>
+        <select id="sType">
+          <option value="all">All Types</option>
+          <option value="sale">Buy</option>
+          <option value="rent">Rent</option>
+        </select>
+      </div>
+      <div class="search-group">
+        <label>Budget</label>
+        <select>
+          <option>Any Budget</option>
+          <option>Under ₹50 Lakh</option>
+          <option>₹50 Lakh - ₹1 Cr</option>
+          <option>₹1 Cr - ₹3 Cr</option>
+          <option>Above ₹3 Cr</option>
+        </select>
+      </div>
+      <button type="submit" class="ef-btn ef-btn-primary ef-btn-lg" style="height:48px;">🔍 Search</button>
+    </form>
+  </div>
+
+  <section class="stats">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card" data-reveal>
+          <div class="stat-num">10,420+</div>
+          <div class="stat-label">Properties Listed</div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-num">2,856</div>
+          <div class="stat-label">Happy Families</div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-num">150+</div>
+          <div class="stat-label">Verified Agents</div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-num">₹500Cr+</div>
+          <div class="stat-label">Property Value Sold</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="featured">
+    <div class="container">
+      <div class="section-header">
+        <h2>Featured Properties</h2>
+        <p>Hand-picked premium listings approved by our experts</p>
+      </div>
+      <div class="featured-grid" id="featuredGrid">
+        <!-- Loaded by JS -->
+      </div>
+      <div style="text-align:center;margin-top:40px;">
+        <a href="properties.html" class="ef-btn ef-btn-primary ef-btn-lg">View All Properties</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="container">
+      <div class="section-header">
+        <h2>Why Choose EstateFlow?</h2>
+        <p>Everything you need to find, buy, or sell property</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-item" data-reveal>
+          <div class="feature-icon">🤖</div>
+          <h3>AI Matching</h3>
+          <p>Smart algorithm finds properties that match your preferences perfectly</p>
+        </div>
+        <div class="feature-item" data-reveal>
+          <div class="feature-icon">🏠</div>
+          <h3>Virtual Tours</h3>
+          <p>Explore properties with immersive 3D walkthroughs from your home</p>
+        </div>
+        <div class="feature-item" data-reveal>
+          <div class="feature-icon">💰</div>
+          <h3>Mortgage Calculator</h3>
+          <p>Plan your finances with our interactive EMI calculator</p>
+        </div>
+        <div class="feature-item" data-reveal>
+          <div class="feature-icon">🔒</div>
+          <h3>Verified Listings</h3>
+          <p>Every property is admin-approved for your peace of mind</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container">
+      <h2>Ready to Find Your Dream Home?</h2>
+      <p>Join thousands of happy families who found their perfect property with EstateFlow</p>
+      <a href="register.html" class="ef-btn ef-btn-primary ef-btn-lg">Get Started for Free</a>
+    </div>
+  </section>
+
+  <footer class="ef-footer">
+    <div class="container">
+      <div class="ef-footer-grid">
+        <div>
+          <div class="ef-footer-brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            EstateFlow
+          </div>
+          <p class="ef-footer-desc">India's most trusted real estate platform with AI-powered property matching and admin-verified listings.</p>
+        </div>
+        <div><div class="ef-footer-title">Platform</div><ul class="ef-footer-links"><li><a href="properties.html">Buy Property</a></li><li><a href="properties.html?type=rent">Rent Property</a></li><li><a href="sell-property.html">Sell Property</a></li><li><a href="mortgage.html">Mortgage Calculator</a></li></ul></div>
+        <div><div class="ef-footer-title">Company</div><ul class="ef-footer-links"><li><a href="about.html">About Us</a></li><li><a href="about.html#contact">Contact</a></li><li><a href="chat.html">Help Center</a></li></ul></div>
+        <div><div class="ef-footer-title">Support</div><ul class="ef-footer-links"><li><a href="chat.html">Live Chat</a></li><li><a href="about.html">Privacy Policy</a></li><li><a href="about.html">Terms of Service</a></li></ul></div>
+      </div>
+      <div class="ef-footer-bottom"><span>© 2026 EstateFlow. All rights reserved.</span><span>Made with precision for modern real estate.</span></div>
+    </div>
+  </footer>
+
+  <!-- Admin Access Button — NOT in navbar, hidden in bottom-left corner -->
+  <div class="admin-access">
+    <a href="admin-login.html" class="admin-access-btn" title="Admin Panel">⚙️</a>
+    <div class="admin-tooltip">Admin Access</div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/properties.js"></script>
+  <script>loadFeatured();</script>
+</body>
+</html>

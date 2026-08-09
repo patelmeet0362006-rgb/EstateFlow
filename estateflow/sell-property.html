@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell Property — EstateFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .sell-page { padding-top: calc(var(--nav-height) + 40px); padding-bottom: 80px; }
+    .sell-header { text-align: center; margin-bottom: 40px; }
+    .sell-header h1 { font-size: 32px; font-weight: 600; margin-bottom: 8px; }
+    .sell-header p { color: var(--ef-text-secondary); }
+    .sell-card { background: var(--ef-white); border: 1px solid var(--ef-border); border-radius: var(--radius-2xl); padding: 40px; max-width: 700px; margin: 0 auto; }
+    .sell-steps { display: flex; justify-content: center; gap: 40px; margin-bottom: 32px; }
+    .sell-step { text-align: center; }
+    .sell-step .num { width: 40px; height: 40px; border-radius: 50%; background: var(--ef-gold); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; margin: 0 auto 8px; }
+    .sell-step .lbl { font-size: 13px; color: var(--ef-text-secondary); }
+    .sell-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .sell-full { grid-column: 1 / -1; }
+    .image-preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    .image-preview img { width: 100%; height: 100px; object-fit: cover; border-radius: var(--radius-lg); border: 1px solid var(--ef-border); }
+    @media (max-width: 768px) { .sell-grid { grid-template-columns: 1fr; } .sell-steps { gap: 16px; } }
+  </style>
+</head>
+<body>
+  <nav class="ef-nav">
+    <div class="container">
+      <a href="index.html" class="ef-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        EstateFlow
+      </a>
+      <div class="ef-nav-links">
+        <a href="properties.html">Buy</a><a href="properties.html?type=rent">Rent</a>
+        <a href="sell-property.html" class="active">Sell</a><a href="mortgage.html">Mortgage</a><a href="about.html">About</a>
+      </div>
+      <div class="ef-nav-actions">
+        <button class="ef-theme-toggle ef-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+        <div class="ef-nav-auth" style="display:flex;gap:12px;align-items:center;">
+          <a href="login.html" class="ef-btn ef-btn-ghost ef-btn-sm">Sign in</a>
+          <a href="register.html" class="ef-btn ef-btn-primary ef-btn-sm">Get started</a>
+        </div>
+        <div class="ef-nav-user" style="display:none;align-items:center;gap:12px;">
+          <a href="dashboard.html" class="ef-btn ef-btn-ghost ef-btn-sm"><span class="ef-user-name">User</span></a>
+          <button onclick="logout()" class="ef-btn ef-btn-ghost ef-btn-sm">Logout</button>
+        </div>
+        <button class="ef-mobile-menu-btn ef-btn-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      </div>
+    </div>
+  </nav>
+  <div class="ef-mobile-menu" style="display:none;">
+    <a href="properties.html">Buy</a><a href="properties.html?type=rent">Rent</a><a href="sell-property.html">Sell</a>
+    <a href="mortgage.html">Mortgage</a><a href="about.html">About</a>
+  </div>
+
+  <main class="sell-page">
+    <div class="container">
+      <div class="sell-header">
+        <h1>List Your Property</h1>
+        <p>Submit your property details. Our admin team will review and approve it within 24 hours.</p>
+      </div>
+      <div class="sell-card">
+        <div class="sell-steps">
+          <div class="sell-step"><div class="num">1</div><div class="lbl">Fill Details</div></div>
+          <div class="sell-step"><div class="num">2</div><div class="lbl">Admin Review</div></div>
+          <div class="sell-step"><div class="num">3</div><div class="lbl">Go Live</div></div>
+        </div>
+        <form id="sellForm">
+          <div class="sell-grid">
+            <div class="ef-form-group">
+              <label class="ef-label">Property Title</label>
+              <input type="text" class="ef-input" id="sTitle" placeholder="e.g. Modern 3BHK Apartment" required>
+            </div>
+            <div class="ef-form-group">
+              <label class="ef-label">Location</label>
+              <input type="text" class="ef-input" id="sLocation" placeholder="e.g. Whitefield, Bangalore" required>
+            </div>
+            <div class="ef-form-group">
+              <label class="ef-label">Price (₹)</label>
+              <input type="number" class="ef-input" id="sPrice" placeholder="e.g. 12500000" required>
+            </div>
+            <div class="ef-form-group">
+              <label class="ef-label">Type</label>
+              <select class="ef-select" id="sType" required>
+                <option value="sale">For Sale</option>
+                <option value="rent">For Rent</option>
+              </select>
+            </div>
+            <div class="ef-form-group">
+              <label class="ef-label">Bedrooms</label>
+              <input type="number" class="ef-input" id="sBed" placeholder="e.g. 3" required>
+            </div>
+            <div class="ef-form-group">
+              <label class="ef-label">Bathrooms</label>
+              <input type="number" class="ef-input" id="sBath" placeholder="e.g. 2" required>
+            </div>
+            <div class="ef-form-group">
+              <label class="ef-label">Area (sqft)</label>
+              <input type="number" class="ef-input" id="sArea" placeholder="e.g. 1450" required>
+            </div>
+            <div class="ef-form-group">
+              <label class="ef-label">Your Name / Agent</label>
+              <input type="text" class="ef-input" id="sAgent" placeholder="e.g. Priya Sharma" required>
+            </div>
+            <div class="ef-form-group">
+              <label class="ef-label">Owner Full Name</label>
+              <input type="text" class="ef-input" id="sOwnerName" placeholder="e.g. Rajesh Kumar" required>
+            </div>
+            <div class="ef-form-group">
+              <label class="ef-label">Mobile Number</label>
+              <input type="tel" class="ef-input" id="sMobile" placeholder="e.g. 9876543210" pattern="[0-9]{10}" maxlength="10" required>
+            </div>
+            <div class="ef-form-group sell-full">
+              <label class="ef-label">Description</label>
+              <textarea class="ef-textarea" id="sDesc" rows="3" placeholder="Describe your property..." required></textarea>
+            </div>
+            <div class="ef-form-group sell-full">
+              <label class="ef-label">Property Image</label>
+              <div style="display:flex;gap:10px;margin-bottom:10px;">
+                <button type="button" id="sellImgTab-url" onclick="sellImgMode('url')" class="ef-btn ef-btn-primary ef-btn-sm" style="flex:1;">🔗 Image URL</button>
+                <button type="button" id="sellImgTab-file" onclick="sellImgMode('file')" class="ef-btn ef-btn-ghost ef-btn-sm" style="flex:1;">📁 Upload File</button>
+              </div>
+              <div id="sellImgUrl-wrap">
+                <input type="url" class="ef-input" id="sImage" placeholder="https://example.com/image.jpg" oninput="sellPreviewUrl(this.value)">
+              </div>
+              <div id="sellImgFile-wrap" style="display:none;">
+                <label style="display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed var(--ef-border);border-radius:var(--radius-lg);padding:24px;cursor:pointer;transition:all 0.2s;background:var(--ef-surface);" onmouseover="this.style.borderColor='var(--ef-gold)'" onmouseout="this.style.borderColor='var(--ef-border)'">
+                  <span style="font-size:32px;margin-bottom:8px;">🖼️</span>
+                  <span style="font-weight:600;margin-bottom:4px;">Click to choose image</span>
+                  <span style="font-size:12px;color:var(--ef-text-secondary);">JPG, PNG, WEBP up to 5MB</span>
+                  <input type="file" id="sImageFile" accept="image/*" style="display:none;" onchange="sellPreviewFile(this)">
+                </label>
+              </div>
+              <div class="image-preview" id="imgPreview"></div>
+              <input type="hidden" id="sImageFinal" value="">
+            </div>
+          </div>
+          <div style="margin-top:24px;">
+            <button type="submit" class="ef-btn ef-btn-primary ef-btn-lg" style="width:100%;">Submit for Approval</button>
+            <p style="text-align:center;margin-top:12px;font-size:13px;color:var(--ef-text-secondary);">⚠️ Your property will be reviewed by admin before going live.</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // ===== IMAGE HELPERS (Sell Property) =====
+    function sellImgMode(mode) {
+      const urlWrap = document.getElementById('sellImgUrl-wrap');
+      const fileWrap = document.getElementById('sellImgFile-wrap');
+      const btnUrl = document.getElementById('sellImgTab-url');
+      const btnFile = document.getElementById('sellImgTab-file');
+      if (mode === 'url') {
+        urlWrap.style.display = '';
+        fileWrap.style.display = 'none';
+        btnUrl.className = 'ef-btn ef-btn-primary ef-btn-sm';
+        btnFile.className = 'ef-btn ef-btn-ghost ef-btn-sm';
+        document.getElementById('sImageFinal').value = document.getElementById('sImage').value;
+      } else {
+        urlWrap.style.display = 'none';
+        fileWrap.style.display = '';
+        btnUrl.className = 'ef-btn ef-btn-ghost ef-btn-sm';
+        btnFile.className = 'ef-btn ef-btn-primary ef-btn-sm';
+      }
+      document.getElementById('imgPreview').innerHTML = '';
+    }
+
+    function sellPreviewUrl(val) {
+      document.getElementById('sImageFinal').value = val;
+      const preview = document.getElementById('imgPreview');
+      preview.innerHTML = val ? `<img src="${val}" onerror="this.style.display='none'">` : '';
+    }
+    function sellPreviewFile(input) {
+      const file = input.files[0];
+      if (!file) return;
+      document.getElementById('imgPreview').innerHTML = '<span>Compressing...</span>';
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          const MAX_WIDTH = 800;
+          const MAX_HEIGHT = 600;
+          if (width > height) {
+            if (width > MAX_WIDTH) {
+              height *= MAX_WIDTH / width;
+              width = MAX_WIDTH;
+            }
+          } else {
+            if (height > MAX_HEIGHT) {
+              width *= MAX_HEIGHT / height;
+              height = MAX_HEIGHT;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          document.getElementById('sImageFinal').value = dataUrl;
+          document.getElementById('imgPreview').innerHTML = `<img src="${dataUrl}">`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    document.getElementById('sellForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const user = auth.currentUser;
+      if (!user) {
+        showToast('Please login first to submit property', 'warning');
+        setTimeout(() => window.location.href = 'login.html?redirect=sell-property.html', 600);
+        return;
+      }
+      const imageVal = document.getElementById('sImageFinal').value || document.getElementById('sImage').value;
+      if (!imageVal) {
+        showToast('Please provide a property image (URL or upload)', 'warning');
+        return;
+      }
+      const data = {
+        id: 'local_' + Date.now(),
+        title: document.getElementById('sTitle').value,
+        location: document.getElementById('sLocation').value,
+        price: parseInt(document.getElementById('sPrice').value),
+        type: document.getElementById('sType').value,
+        bedrooms: parseInt(document.getElementById('sBed').value),
+        bathrooms: parseInt(document.getElementById('sBath').value),
+        area: parseInt(document.getElementById('sArea').value),
+        agent: document.getElementById('sAgent').value,
+        ownerName: document.getElementById('sOwnerName').value,
+        mobile: document.getElementById('sMobile').value,
+        description: document.getElementById('sDesc').value,
+        image: imageVal,
+        status: 'pending',
+        submittedBy: user.uid,
+        submittedByEmail: user.email,
+        createdAt: Date.now()
+      };
+
+      try {
+        if (typeof db === 'undefined') throw new Error('Firebase database is not connected.');
+        await db.collection('properties').add({
+          title: data.title,
+          location: data.location,
+          price: data.price,
+          type: data.type,
+          bedrooms: data.bedrooms,
+          bathrooms: data.bathrooms,
+          area: data.area,
+          agent: data.agent,
+          ownerName: data.ownerName,
+          mobile: data.mobile,
+          description: data.description,
+          image: data.image,
+          status: 'pending',
+          submittedBy: data.submittedBy,
+          submittedByEmail: data.submittedByEmail,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast('Property submitted for admin approval!', 'success');
+      } catch (err) {
+        console.error('Firebase save failed:', err);
+        showToast('Submission failed: ' + err.message, 'error');
+      }
+
+      e.target.reset();
+      document.getElementById('imgPreview').innerHTML = '';
+      document.getElementById('sImageFinal').value = '';
+    });
+  </script>
+</body>
+</html>
